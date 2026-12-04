@@ -6,7 +6,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const node = args => spawnSync(process.execPath, args, { encoding: 'utf8' });
+// Without NO_COLOR: next to the FORCE_COLOR that Playwright sets, it makes Node warn on stderr, which the
+// stderr checks below would read as a failure.
+const { NO_COLOR, ...childEnv } = process.env;
+const node = args => spawnSync(process.execPath, args, { encoding: 'utf8', env: childEnv });
 
 test('every mutant in tools/mutants.json matches index.html exactly once', () => {
   const r = node(['tools/mutate.mjs', '--work', path.join(os.tmpdir(), 'lt-mutants-dry'), '--dry-run']);

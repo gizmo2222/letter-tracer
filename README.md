@@ -16,7 +16,7 @@ Pick a letter (tap the big letter at the top, or use ◀ ▶), then trace it. A 
 
 **Blocks mode** shows a solid letter to colour in. The letter is done when about 80% of it is coloured.
 
-**Staying on the line matters.** Ink on the letter is drawn in the theme's "on" colour, ink off it in the "miss" colour. If the letter is finished but less than 60% of the ink landed on it, there's no star: the app says "Stay on the line!" and gives a fresh letter. Scribbling over the whole screen never earns a star.
+**Staying on the line matters.** Ink on the letter is drawn in the theme's "on" colour, ink off it in the "miss" colour. The star is judged when the finger lifts. If the letter is finished but less than 70% of the ink landed on it, there's no star: the app says "Stay on the line!" (or another nudge) and gives a fresh letter. Scribbling over the whole screen never earns a star.
 
 ## Controls
 

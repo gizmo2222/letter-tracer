@@ -15,7 +15,7 @@ cut from `main` at 64e00c5.
 | 6 | UI | done | overhaul/phase-6 |
 | 7 | Simulation or game balance | done | overhaul/phase-7 |
 | 8 | Research | skipped (not run by the overhaul; `/research` does it when Nick asks) | |
-| 9 | Wrap-up | todo | |
+| 9 | Wrap-up | done | overhaul/phase-9 |
 | 10 | Land | todo | |
 
 ## Which phases apply
@@ -35,11 +35,13 @@ cut from `main` at 64e00c5.
 - Test harness: Playwright (`package.json`, `playwright.config.mjs`, `tests/*.spec.mjs`), the one area
   being `index.html`. `npm test` runs it on a file:// URL; `npx playwright install chromium` the first
   time. Touch is synthetic (`new Touch` with `hasTouch: true`); a pixel-ratio change uses the CDP
-  command `Emulation.setDeviceMetricsOverride`. 62 tests, about 15 s on an idle machine (a minute
-  under load; the per-test timeout is 60 s). `tests/fixtures.mjs` wraps `test`; new specs import from it.
+  command `Emulation.setDeviceMetricsOverride`. 94 tests in 7 specs, about 30 s on an idle machine (a
+  minute or more under load; the per-test timeout is 60 s). `tests/fixtures.mjs` wraps `test`; new specs import from it.
 - Coverage: `npm run coverage` (`tools/coverage.mjs`, Chromium JS coverage of the inline script): 100% of
   script lines since phase 3. Mutation: `node tools/mutate.mjs --work <dir outside the repo>` runs the 55
-  mutants in `tools/mutants.json` on a scratch copy; all 55 killed since phase 3 (about an hour under load).
+  mutants in `tools/mutants.json` (62 since phase 7) on a scratch copy; the last full run was phase 3's,
+  and phases 5-7 ran only the mutants on lines they changed. Balance: `node tools/balance.mjs`; screens:
+  `node tools/screens.mjs`.
 - Line endings: `.gitattributes` added (LF; CRLF for .ps1 and .cmd). Renormalising changed no files.
 - `.playwright-mcp/` is ignored.
 
@@ -97,6 +99,10 @@ cut from `main` at 64e00c5.
 - `STROKE_DONE` 0.85 kept (P2-14 declined): need at the star is at least 0.73. The Lines guide at 70% of the
   ink width (P6 note) was played by every Lines scenario; nothing to change.
 
+- Phase 9 done in this session. Doc-map ranges recomputed from the declarations, since the shared check
+  script passes a row whose first line only calls the symbol (P9-2); the script itself was left alone.
+- P9-1 fixed in a test helper (child processes run without `NO_COLOR`) rather than in the tools.
+
 ## Phase notes
 
 ### Phase 1 (done)
@@ -140,6 +146,12 @@ cut from `main` at 64e00c5.
 - Spikes left by design: Lines wobble 25 px stars least on H (58%), Blocks 10 px overshoot least on i j l (42%).
   94 tests, 100% lines; mutants M28, M56-M62 run and killed (62 in the list; the full run was not repeated).
 
+### Phase 9 (done)
+- CLAUDE.md and README refreshed (README said 60% for the star; scoring is now judged on lift), 30 stale
+  doc-map rows fixed (P9-2), two tool tests that failed with `NO_COLOR` set fixed (P9-1). 94 tests, 100% lines.
+- `docs/overhaul-summary.md`: what changed per phase, what was left (six deploy items for Nick, P1-1) and
+  the top ten next steps. Phase 10: decide P1-1 before the push, since it decides where the deploy goes.
+
 ## Deploy steps
 
 Fixes that only take effect after a deploy, a migration or a settings change:
@@ -155,3 +167,4 @@ Fixes that only take effect after a deploy, a migration or a settings change:
 - Phase 6's UI fixes (P6-1 to P6-9) are in `index.html`: live only with the push to `main`.
 - Phase 7's balance fixes (P7-1 to P7-8: accuracy floor, hit radius, Blocks brush and grid, star on lift)
   are in `index.html`: live only with the push to `main`, which needs Nick's OK.
+- Phase 9 changed only docs and a test helper: nothing new to deploy.
