@@ -16,9 +16,21 @@ Then browse to http://localhost:5501. Check touch input with the browser's devic
 
 ## Test
 
-There is no test harness yet (see `docs/overhaul-state.md`, "Environment"). Until there is one, check a
-change by hand in the browser: both cases, both modes, a few letters, a resize, and a reload (settings are
-kept in localStorage under `lettertracer:v1`).
+Playwright loads `index.html` from disk and drives it with mouse and synthetic touch events
+(`tests/*.spec.mjs`, shared helpers in `tests/helpers.mjs`). The first time, install the browser:
+
+```powershell
+npx playwright install chromium
+```
+
+Then run the suite (about 15 seconds; `npm run test:quiet` prints less):
+
+```powershell
+npm test
+```
+
+For look and feel, still check by hand in the browser: both cases, both modes, a resize, and a reload
+(settings are kept in localStorage under `lettertracer:v1`).
 
 ## Deploy
 
