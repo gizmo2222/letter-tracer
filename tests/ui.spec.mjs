@@ -45,6 +45,14 @@ test('every bar control is at least 44 px square', async ({ page }) => {
   }
 });
 
+// Phase 10: on Linux CI the 🎨 glyph is narrower and the theme button came out 43 px wide. The 44 px floor
+// must not depend on the font, so a narrow glyph in every control still gives 44 px.
+test('bar controls stay 44 px wide with a narrow glyph', async ({ page }) => {
+  await loadApp(page);
+  await page.evaluate(sel => document.querySelectorAll(sel).forEach(el => { el.textContent = 'i'; }), CONTROLS);
+  for (const c of (await boxes(page)).controls) expect(c.w, c.id).toBeGreaterThanOrEqual(43.5);
+});
+
 for (const theme of ['Night', 'Paper', 'Chalk', 'Candy']) {
   test(`${theme}: bar text has at least 4.5:1 contrast`, async ({ page }) => {
     await loadApp(page, { theme });

@@ -35,7 +35,7 @@ cut from `main` at 64e00c5.
 - Test harness: Playwright (`package.json`, `playwright.config.mjs`, `tests/*.spec.mjs`), the one area
   being `index.html`. `npm test` runs it on a file:// URL; `npx playwright install chromium` the first
   time. Touch is synthetic (`new Touch` with `hasTouch: true`); a pixel-ratio change uses the CDP
-  command `Emulation.setDeviceMetricsOverride`. 95 tests in 7 specs, about 30 s on an idle machine (a
+  command `Emulation.setDeviceMetricsOverride`. 96 tests in 7 specs, about 30 s on an idle machine (a
   minute or more under load; the per-test timeout is 60 s). `tests/fixtures.mjs` wraps `test`; new specs import from it.
 - Coverage: `npm run coverage` (`tools/coverage.mjs`, Chromium JS coverage of the inline script): 100% of
   script lines since phase 3. Mutation: `node tools/mutate.mjs --work <dir outside the repo>` runs the 55
