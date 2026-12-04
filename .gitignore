@@ -1,2 +1,10 @@
 # Local Claude Code files (settings, hooks, preview config)
 .claude/
+
+# Playwright MCP scratch output
+.playwright-mcp/
+
+# Test harness output
+node_modules/
+test-results/
+playwright-report/

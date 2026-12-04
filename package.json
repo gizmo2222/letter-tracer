@@ -1,0 +1,13 @@
+{
+  "name": "letter-tracer",
+  "private": true,
+  "description": "Test harness only; the app itself is index.html with no build or dependencies.",
+  "scripts": {
+    "test": "playwright test --reporter=dot",
+    "test:quiet": "playwright test --reporter=line --quiet",
+    "coverage": "node tools/coverage.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

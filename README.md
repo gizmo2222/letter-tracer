@@ -16,7 +16,7 @@ Pick a letter (tap the big letter at the top, or use ◀ ▶), then trace it. A 
 
 **Blocks mode** shows a solid letter to colour in. The letter is done when about 80% of it is coloured.
 
-**Staying on the line matters.** Ink on the letter is drawn in the theme's "on" colour, ink off it in the "miss" colour. If the letter is finished but less than 60% of the ink landed on it, there's no star: the app says "Stay on the line!" and gives a fresh letter. Scribbling over the whole screen never earns a star.
+**Staying on the line matters.** Ink on the letter is drawn in the theme's "on" colour, ink off it in the "miss" colour. The star is judged when the finger lifts. If the letter is finished but less than 70% of the ink landed on it, there's no star: the app says "Stay on the line!" (or another nudge) and gives a fresh letter. Scribbling over the whole screen never earns a star.
 
 ## Controls
 
@@ -37,11 +37,14 @@ The constants at the top of the script:
 
 | Constant | Default | Meaning |
 |---|---|---|
-| `ACCURACY_MIN` | 0.60 | Share of the ink that must be on the letter for a star |
+| `ACCURACY_MIN` | 0.70 | Share of the ink that must be on the letter for a star (a fat Blocks letter fills up to 60% of its box) |
 | `STROKE_DONE` | 0.85 | Lines mode: share of a stroke to trace, in order, to finish it |
 | `COVER_THRESHOLD` | 0.80 | Blocks mode: share of the letter to colour in |
+| `BUCKETS_PER_LETTER` | 25 | Blocks mode: coverage buckets across the letter's size; the brush counts at most `STROKE_CSS` round the finger |
 | `ORDER_SLACK` | 3 | Lines mode: how far ahead of the finger a point may still count (absorbs wobble) |
-| `DETECT_RADIUS` | 25 | How close (CSS px) to the line counts as on it |
+| `DETECT_RADIUS` | 25 | How close (CSS px) to the line counts as on it, at most |
+| `DETECT_SHARE` | 0.09 | ...and at most this share of the letter's size, so small letters stay strict |
+| `DETECT_MIN` | 12 | ...but never under this (CSS px) |
 
 ## Letter shapes
 
@@ -49,4 +52,4 @@ Each letter is an SVG path in a 0–100 square (`PATHS_UC`, `PATHS_LC`). Each `M
 
 ## Deploy
 
-`.github/workflows/deploy.yml` uploads `index.html` to `metacrystal.com/letter-tracer.html` over SFTP on every push to `main`, or from **Run workflow** on the Actions tab. It uses the `SFTP_USER` and `SFTP_PASSWORD` repo secrets, and the server's SSH host keys are pinned in `.github/known_hosts` (refresh with `ssh-keyscan metacrystal.com` if the host ever changes them).
+`.github/workflows/deploy.yml` uploads `index.html` to `metacrystal.com/letter-tracer.html` over SFTP on every push to `main`, or from **Run workflow** on the Actions tab (from `main` only). The upload waits for a `test` job that runs `npm test`, so a failing suite stops the deploy. It uses the `SFTP_USER` and `SFTP_PASSWORD` repo secrets, and the server's SSH host keys are pinned in `.github/known_hosts` (refresh with `ssh-keyscan metacrystal.com` if the host ever changes them).

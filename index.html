@@ -15,6 +15,7 @@
       --green:   #00e676;
       --orange:  #ff9100;
       --purple:  #bb86fc;
+      --blue:    #40c4ff;
       --text:    #ffffff;
     }
 
@@ -53,13 +54,17 @@
       letter-spacing: 2px;
       margin-right: auto;
       white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn {
       background: var(--panel);
       border: 2px solid var(--accent);
-      color: #fff;
+      color: var(--text);
       border-radius: 10px;
+      min-height: 44px;
       padding: 7px 13px;
       font-size: 0.95rem;
       font-family: inherit;
@@ -70,6 +75,11 @@
       white-space: nowrap;
     }
     .btn:active { transform: scale(0.93); }
+    .btn:focus-visible, .arrow-btn:focus-visible, #letter-display:focus-visible,
+    .letter-pick-btn:focus-visible, .theme-swatch:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
 
     #case-btn {
       border-color: var(--orange);
@@ -85,9 +95,11 @@
     .arrow-btn {
       background: none;
       border: none;
-      color: #fff;
+      color: var(--text);
       font-size: 1.4rem;
       cursor: pointer;
+      min-width: 44px;
+      min-height: 44px;
       padding: 4px 6px;
       touch-action: manipulation;
       line-height: 1;
@@ -98,7 +110,10 @@
       font-size: 1.8rem;
       font-weight: 900;
       color: var(--gold);
-      min-width: 36px;
+      min-width: 44px;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 7px 4px;
       text-align: center;
       cursor: pointer;
       line-height: 1;
@@ -148,15 +163,15 @@
       font-size: 1.1rem;
       border-color: var(--purple);
       color: var(--purple);
-      min-width: 36px;
+      min-width: 44px;
     }
     .size-btn:disabled {
       opacity: 0.3;
       cursor: default;
     }
     #mode-btn {
-      border-color: #40c4ff;
-      color: #40c4ff;
+      border-color: var(--blue);
+      color: var(--blue);
       flex-shrink: 0;
     }
 
@@ -170,6 +185,19 @@
       height: 14px;
       overflow: hidden;
     }
+    /* Narrow screens: progress and stars on one row, the buttons below */
+    @media (max-width: 600px) {
+      #bottombar { flex-wrap: wrap; row-gap: 8px; }
+      #stars-display { order: -2; font-size: 1rem; }
+      #progress-wrap { order: -1; flex: 1 0 calc(100% - 110px); }
+      #clear-btn { margin-left: auto; }
+    }
+    /* Too narrow for the title: keep the letter and both arrows in view */
+    @media (max-width: 480px) {
+      #app-title { display: none; }
+      #nav { margin-left: auto; }
+    }
+
     #progress-bar {
       background: var(--green);
       height: 100%;
@@ -211,8 +239,9 @@
     .letter-pick-btn {
       background: var(--panel);
       border: 2px solid rgba(255,255,255,0.15);
-      color: #fff;
+      color: var(--text);
       border-radius: 8px;
+      min-height: 44px;
       padding: 10px 0;
       font-size: 1.1rem;
       font-weight: 900;
@@ -244,13 +273,15 @@
       font-size: clamp(2.5rem, 12vw, 5rem);
       font-weight: 900;
       color: var(--gold);
+      text-align: center;
+      padding: 0 12px;
       text-shadow: 0 0 30px var(--accent), 0 0 60px var(--accent);
       animation: celebPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
     }
 
     #celebration-msg.retry {
       color: var(--orange);
-      font-size: clamp(2rem, 9vw, 3.6rem);
+      font-size: clamp(1.7rem, 9vw, 3.6rem);
       text-shadow: 0 0 18px var(--bg), 0 0 36px var(--bg);
     }
 
@@ -342,6 +373,9 @@
       height: 68px;
       border-radius: 50%;
       border: 3px solid rgba(255,255,255,0.25);
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -360,6 +394,14 @@
       letter-spacing: 1px;
       color: #fff;
     }
+
+    /* Calmer for children (and adults) who turn motion down */
+    @media (prefers-reduced-motion: reduce) {
+      .start-pulse { animation: none; }
+      .confetti-piece { display: none; }
+      #celebration-msg { animation: none; }
+      .btn, .theme-swatch { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -371,7 +413,7 @@
   <button class="btn" id="theme-btn" onclick="openThemes()" style="padding:7px 10px" title="Color theme" aria-label="Color theme">🎨</button>
   <div id="nav">
     <button class="arrow-btn" onclick="prevLetter()" aria-label="Previous letter">◀</button>
-    <div id="letter-display" onclick="openGrid()" title="Pick a letter" role="button" tabindex="0" aria-label="Pick a letter">A</div>
+    <div id="letter-display" onclick="openGrid()" title="Pick a letter" role="button" tabindex="0" aria-label="Letter A: pick a letter">A</div>
     <button class="arrow-btn" onclick="nextLetter()" aria-label="Next letter">▶</button>
   </div>
 </div>
@@ -392,16 +434,16 @@
   </div>
   <button class="btn" id="mode-btn" onclick="toggleMode()" aria-label="Switch between line and block letters">Lines</button>
   <div id="progress-wrap">
-    <div id="progress-bg">
+    <div id="progress-bg" role="progressbar" aria-label="How much of the letter is done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div id="progress-bar"></div>
     </div>
   </div>
-  <button class="btn" onclick="clearDrawing()">Clear</button>
+  <button class="btn" id="clear-btn" onclick="clearDrawing()">Clear</button>
 </div>
 
 <!-- Letter grid overlay -->
-<div id="grid-overlay" onclick="if(event.target===this)closeGrid()">
-  <h2>PICK A LETTER</h2>
+<div id="grid-overlay" onclick="if(event.target===this)closeGrid()" role="dialog" aria-modal="true" aria-labelledby="grid-title">
+  <h2 id="grid-title">PICK A LETTER</h2>
   <div id="letter-grid"></div>
   <button class="btn" onclick="closeGrid()" style="margin-top:4px">Close</button>
 </div>
@@ -412,8 +454,8 @@
 </div>
 
 <!-- Theme overlay -->
-<div id="theme-overlay" onclick="if(event.target===this)closeThemes()">
-  <h2>COLOR THEME</h2>
+<div id="theme-overlay" onclick="if(event.target===this)closeThemes()" role="dialog" aria-modal="true" aria-labelledby="theme-title">
+  <h2 id="theme-title">COLOR THEME</h2>
   <div id="theme-options"></div>
   <button class="btn" onclick="closeThemes()">Done</button>
 </div>
@@ -426,10 +468,13 @@
 const ALPHABET        = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const COVER_THRESHOLD = 0.80;    // Blocks mode: share of the letter the child must colour in
 const STROKE_DONE     = 0.85;    // Lines mode: share of a stroke traced, in order, to finish it
-const ACCURACY_MIN    = 0.60;    // share of the ink that must land on the letter to earn a star
+const ACCURACY_MIN    = 0.70;    // share of the ink that must land on the letter to earn a star (a fat
+                                 // Blocks letter fills up to 60% of its box, so scribbling there must fall short)
 const ORDER_SLACK     = 3;       // Lines mode: points ahead of the finger that still count (absorbs jitter)
 const STROKE_CSS      = 15;      // drawing stroke width (CSS px)
-const DETECT_RADIUS   = 25;      // on-letter hit radius (CSS px)
+const DETECT_RADIUS   = 25;      // on-letter hit radius (CSS px), at most
+const DETECT_SHARE    = 0.09;    // ...and at most this share of the letter's size, so small letters stay strict
+const DETECT_MIN      = 12;      // ...but never under this (CSS px), so a finger can still hit a tiny letter
 const CELEB_MESSAGES  = ['Amazing!','Great job!','Perfect!','Awesome!','You did it!','Superstar!'];
 const RETRY_MESSAGES  = ['Stay on the line!','Almost! Try again','Follow the dots!'];
 const STORE_KEY       = 'lettertracer:v1';
@@ -467,7 +512,7 @@ const PATHS_UC = {
 
 // Lowercase — x-height sits roughly y 28–82; ascenders reach y 5; descenders reach y 95
 const PATHS_LC = {
-  a: 'M78,35 Q78,18 50,18 Q18,18 18,52 Q18,82 50,82 Q78,82 78,52 L78,82',
+  a: 'M78,30 Q78,18 50,18 Q18,18 18,50 Q18,82 50,82 Q78,82 78,65 M78,18 L78,82',
   b: 'M22,5 L22,82 M22,55 Q22,18 50,18 Q80,18 80,50 Q80,82 50,82 Q22,82 22,65',
   c: 'M80,35 Q80,18 50,18 Q18,18 18,50 Q18,82 50,82 Q80,82 80,65',
   d: 'M78,5 L78,82 M78,55 Q78,18 50,18 Q18,18 18,50 Q18,82 50,82 Q78,82 78,65',
@@ -479,7 +524,7 @@ const PATHS_LC = {
   j: 'M60,8 L60,17 M60,27 L60,82 Q60,97 40,97 Q25,97 25,88',
   k: 'M20,5 L20,82 M20,48 L72,18 M42,40 L78,82',
   l: 'M50,5 L50,82',
-  m: 'M15,28 L15,82 M15,50 Q15,18 40,18 Q58,18 58,48 M58,50 Q58,18 78,18 Q90,18 90,48 L90,82',
+  m: 'M15,28 L15,82 M15,50 Q15,18 40,18 Q58,18 58,48 L58,82 M58,50 Q58,18 78,18 Q90,18 90,48 L90,82',
   n: 'M20,28 L20,82 M20,50 Q20,18 50,18 Q80,18 80,48 L80,82',
   o: 'M50,18 Q18,18 18,50 Q18,82 50,82 Q82,82 82,50 Q82,18 50,18',
   p: 'M20,28 L20,97 M20,52 Q20,18 50,18 Q80,18 80,50 Q80,82 50,82 Q20,82 20,65',
@@ -498,40 +543,36 @@ const PATHS_LC = {
 // ─── Themes ───────────────────────────────────────────────
 const THEMES = {
   Night: {
-    label: 'Night',
     css: { '--bg': '#0d0d1f', '--panel': '#1a1a35', '--accent': '#ff2d78',
            '--gold': '#ffd600', '--green': '#00e676', '--orange': '#ff9100',
-           '--purple': '#bb86fc', '--text': '#ffffff' },
+           '--purple': '#bb86fc', '--blue': '#40c4ff', '--text': '#ffffff' },
     guide: 'rgba(255,214,0,0.85)',
     fill:  'rgba(255,255,255,0.09)',
     on:    '#00e676',
     off:   '#ff9100',
   },
   Paper: {
-    label: 'Paper',
-    css: { '--bg': '#f0e8d0', '--panel': '#8b5e2a', '--accent': '#e8603c',
-           '--gold': '#c0392b', '--green': '#2e7d32', '--orange': '#e65100',
-           '--purple': '#6a1b9a', '--text': '#2c1a00' },
+    css: { '--bg': '#f0e8d0', '--panel': '#e8d9b0', '--accent': '#a3360a',
+           '--gold': '#9a1515', '--green': '#1b5e20', '--orange': '#a33000',
+           '--purple': '#5b1585', '--blue': '#0d4f9e', '--text': '#2c1a00' },
     guide: 'rgba(33,150,243,0.9)',
     fill:  'rgba(0,0,0,0.07)',
     on:    '#2e7d32',
     off:   '#c62828',
   },
   Chalk: {
-    label: 'Chalk',
     css: { '--bg': '#2e4034', '--panel': '#1e2d24', '--accent': '#7ec897',
            '--gold': '#ffe066', '--green': '#a5d6a7', '--orange': '#ff7eb3',
-           '--purple': '#ce93d8', '--text': '#f0fff4' },
+           '--purple': '#ce93d8', '--blue': '#40c4ff', '--text': '#f0fff4' },
     guide: 'rgba(255,255,245,0.88)',
     fill:  'rgba(255,255,245,0.08)',
     on:    '#ffe066',
     off:   '#ff7eb3',
   },
   Candy: {
-    label: 'Candy',
     css: { '--bg': '#1a0a2e', '--panel': '#2d1060', '--accent': '#ff5fa0',
            '--gold': '#ffee00', '--green': '#00e5ff', '--orange': '#ff9100',
-           '--purple': '#ea80fc', '--text': '#ffffff' },
+           '--purple': '#ea80fc', '--blue': '#40c4ff', '--text': '#ffffff' },
     guide: 'rgba(255,120,220,0.9)',
     fill:  'rgba(255,120,220,0.09)',
     on:    '#00e5ff',
@@ -540,7 +581,7 @@ const THEMES = {
 };
 
 let activeThemeName = 'Night';
-let themeColors = { ...THEMES.Night };
+let themeColors = null;   // { guide, fill, on, off }, set by applyThemeVars
 
 // Sets the theme's colours without re-rendering (used at start-up)
 function applyThemeVars(name) {
@@ -551,6 +592,7 @@ function applyThemeVars(name) {
   themeColors = { guide: t.guide, fill: t.fill, on: t.on, off: t.off };
   document.querySelectorAll('.theme-swatch').forEach(s => {
     s.classList.toggle('selected', s.dataset.theme === name);
+    s.setAttribute('aria-pressed', String(s.dataset.theme === name));
   });
 }
 
@@ -566,26 +608,47 @@ function buildThemeOptions() {
   for (const [name, t] of Object.entries(THEMES)) {
     const opt = document.createElement('div');
     opt.className = 'theme-option';
-    const swatch = document.createElement('div');
+    const swatch = document.createElement('button');
+    swatch.type = 'button';
     swatch.className = 'theme-swatch' + (name === activeThemeName ? ' selected' : '');
     swatch.dataset.theme = name;
-    swatch.setAttribute('role', 'button');
-    swatch.setAttribute('aria-label', `${t.label} theme`);
+    swatch.setAttribute('aria-label', `${name} theme`);
+    swatch.setAttribute('aria-pressed', String(name === activeThemeName));
     swatch.style.background   = t.css['--bg'];
     swatch.style.borderColor  = t.css['--accent'];
     swatch.innerHTML = `<span style="color:${t.guide};font-size:1.7rem;text-shadow:0 0 8px ${t.guide};line-height:1">A</span>`;
     swatch.addEventListener('click', () => { applyTheme(name); closeThemes(); });
     const label = document.createElement('div');
     label.className = 'theme-label';
-    label.textContent = t.label;
+    label.textContent = name;
     opt.appendChild(swatch);
     opt.appendChild(label);
     wrap.appendChild(opt);
   }
 }
 
-function openThemes()  { buildThemeOptions(); document.getElementById('theme-overlay').classList.add('open'); }
-function closeThemes() { document.getElementById('theme-overlay').classList.remove('open'); }
+function openThemes() {
+  buildThemeOptions();
+  openOverlay('theme-overlay', '.theme-swatch.selected');
+}
+function closeThemes() { closeOverlay('theme-overlay'); }
+
+// Overlays: focus moves in on open and back to where it was on close; Escape closes
+let overlayReturnFocus = null;
+function openOverlay(id, focusSel) {
+  overlayReturnFocus = document.activeElement;
+  const ov = document.getElementById(id);
+  ov.classList.add('open');
+  const target = ov.querySelector(focusSel);
+  if (target) target.focus();
+}
+function closeOverlay(id) {
+  const ov = document.getElementById(id);
+  if (!ov.classList.contains('open')) return;
+  ov.classList.remove('open');
+  if (overlayReturnFocus && overlayReturnFocus.focus) overlayReturnFocus.focus();
+  overlayReturnFocus = null;
+}
 
 // ─── State ───────────────────────────────────────────────
 let letterIndex   = 0;
@@ -606,7 +669,8 @@ let strokes       = [];
 let currentStroke = 0;
 
 // Blocks mode coverage (pixel buckets)
-const GRID_SIZE    = 38;
+const BUCKETS_PER_LETTER = 25;   // buckets across the letter's size, so a small letter is measured as finely as a big one
+let cellPx = 1, gridCols = 1, gridRows = 1;   // bucket side (canvas px) and grid, set by buildPixelMap
 let pixelData      = null;
 let blockGeom      = null;
 let letterBuckets  = new Set();
@@ -622,12 +686,13 @@ let inkOn = 0, inkOff = 0;   // length of ink drawn on / off the letter
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-    if (THEMES[p.theme]) activeThemeName = p.theme;
+    // Own keys only: storage is shared with the whole origin, and 'toString' is not a theme
+    if (Object.prototype.hasOwnProperty.call(THEMES, p.theme)) activeThemeName = p.theme;
     if (typeof p.upper === 'boolean')    isUppercase = p.upper;
     if (typeof p.lineMode === 'boolean') isLineMode  = p.lineMode;
     if (Number.isInteger(p.size) && p.size >= 0 && p.size < SIZE_STEPS.length) sizeStepIndex = p.size;
     if (Number.isInteger(p.stars) && p.stars >= 0) totalStars = p.stars;
-    if (Number.isInteger(p.letter) && p.letter >= 0 && p.letter < 26) letterIndex = p.letter;
+    if (Number.isInteger(p.letter) && p.letter >= 0 && p.letter < ALPHABET.length) letterIndex = p.letter;
   } catch { /* private mode or blocked storage: use defaults */ }
 }
 
@@ -645,7 +710,7 @@ const guideCanvas = document.getElementById('guide-canvas');
 const drawCanvas  = document.getElementById('draw-canvas');
 const guideCtx    = guideCanvas.getContext('2d');
 const drawCtx     = drawCanvas.getContext('2d');
-const dpr         = Math.min(window.devicePixelRatio || 1, 3);
+let dpr           = Math.min(window.devicePixelRatio || 1, 3);   // re-read on every resize (zoom, monitor change)
 
 // ─── Init ─────────────────────────────────────────────────
 function init() {
@@ -655,16 +720,36 @@ function init() {
   syncControls();
   resize();
   window.addEventListener('resize', debounce(resize, 120));
+  watchPixelRatio();
 
   drawCanvas.addEventListener('touchstart', onTouchStart, { passive: false });
   drawCanvas.addEventListener('touchmove',  onTouchMove,  { passive: false });
   drawCanvas.addEventListener('touchend',   onTouchEnd,   { passive: false });
-  drawCanvas.addEventListener('mousedown',  e => startDraw(mousePos(e)));
-  drawCanvas.addEventListener('mousemove',  e => { if (isDrawing) contDraw(mousePos(e)); });
+  drawCanvas.addEventListener('touchcancel', onTouchEnd,  { passive: false });
+  drawCanvas.addEventListener('mousedown',  e => { if (e.button === 0) startDraw(canvasPos(e)); });
+  drawCanvas.addEventListener('mousemove',  e => {
+    if (!isDrawing || touchId !== null) return;
+    if ((e.buttons & 1) === 0) { endDraw(); return; }   // the button came up outside the window
+    contDraw(canvasPos(e));
+  });
   window.addEventListener('mouseup', endDraw);
   document.getElementById('letter-display').addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGrid(); }
   });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeGrid(); closeThemes(); }
+  });
+}
+
+// A move to a monitor with another pixel ratio may not fire 'resize'
+function watchPixelRatio() {
+  matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`)
+    .addEventListener('change', () => { resize(); watchPixelRatio(); }, { once: true });
+}
+
+// A random item of the list
+function pickRandom(list) {
+  return list[Math.floor(Math.random() * list.length)];
 }
 
 function debounce(fn, ms) {
@@ -680,7 +765,7 @@ function syncControls() {
 
   const modeBtn = document.getElementById('mode-btn');
   modeBtn.textContent       = isLineMode ? 'Lines' : 'Blocks';
-  modeBtn.style.color       = isLineMode ? '#40c4ff' : 'var(--green)';
+  modeBtn.style.color       = isLineMode ? 'var(--blue)' : 'var(--green)';
   modeBtn.style.borderColor = modeBtn.style.color;
 
   document.querySelector('.size-btn:first-child').disabled = sizeStepIndex === 0;
@@ -697,6 +782,7 @@ function resize() {
   const wrap = document.getElementById('canvas-wrap');
   const w = wrap.clientWidth;
   const h = wrap.clientHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
   for (const c of [guideCanvas, drawCanvas]) {
     c.style.width  = w + 'px';
     c.style.height = h + 'px';
@@ -704,6 +790,11 @@ function resize() {
     c.height = Math.round(h * dpr);
   }
   renderLetter(true);   // keep what the child has drawn (e.g. on rotation)
+  if (isDrawing && inkLog.length) {
+    // Mid-stroke: carry on from where the ink is now, not where it was
+    const log = inkLog[inkLog.length - 1];
+    ({ x: lastX, y: lastY } = fromLetterSpace(log[log.length - 1]));
+  }
 }
 
 // ─── Current letter ───────────────────────────────────────
@@ -713,6 +804,12 @@ function getLetter() {
 
 function getPathStr() {
   return isUppercase ? PATHS_UC[getLetter()] : PATHS_LC[getLetter()];
+}
+
+// The on-letter hit radius in canvas px: DETECT_RADIUS on a big letter, shrinking with a small one
+function hitRadius() {
+  const size = letterTransform().scale * 100;
+  return Math.max(DETECT_MIN * dpr, Math.min(DETECT_RADIUS * dpr, DETECT_SHARE * size));
 }
 
 // Returns { ox, oy, scale } mapping 0-100 letter space → physical canvas pixels
@@ -736,7 +833,9 @@ function fromLetterSpace([lx, ly]) {
 // Rebuilds the guide and coverage from scratch. With keepInk, the child's
 // logged ink is replayed on top (recomputing progress); otherwise it starts over.
 function renderLetter(keepInk = false) {
-  document.getElementById('letter-display').textContent = getLetter();
+  const display = document.getElementById('letter-display');
+  display.textContent = getLetter();
+  display.setAttribute('aria-label', `Letter ${getLetter()}: pick a letter`);
   if (!keepInk) {
     inkLog = [];
     celebrated = false;
@@ -753,7 +852,7 @@ function renderLetter(keepInk = false) {
   replaying = false;
 
   drawGuide();
-  updateProgress();
+  updateProgress(false);   // a rescale may finish the letter, but only fresh ink earns the star
 }
 
 function resetCoverage() {
@@ -812,7 +911,8 @@ function buildStrokes() {
 function drawLineGuide() {
   const W = guideCanvas.width, H = guideCanvas.height;
   const { ox, oy, scale } = letterTransform();
-  const lw = Math.max(4 * dpr, scale * 0.055);
+  // About half the ink's width, never under 4 CSS px (thin dashes are hard for a child to see)
+  const lw = Math.max(4 * dpr, Math.min(scale * 3, STROKE_CSS * dpr * 0.7));
   const matrix = new DOMMatrix([scale, 0, 0, scale, ox, oy]);
 
   guideCtx.clearRect(0, 0, W, H);
@@ -877,7 +977,7 @@ function buildPixelMap() {
   const tx = (W - m.width) / 2;
   const ty = (H - (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)) / 2
              + m.actualBoundingBoxAscent;
-  blockGeom = { fontStr, fontSize, tx, ty, m };
+  blockGeom = { fontStr, fontSize, tx, ty, m };   // m: the tests read the letter's box
 
   const off = document.createElement('canvas');
   off.width = W; off.height = H;
@@ -888,18 +988,24 @@ function buildPixelMap() {
 
   pixelData = ctx.getImageData(0, 0, W, H);
   mapWidth = W; mapHeight = H;
+  cellPx   = Math.max(1, fontSize / BUCKETS_PER_LETTER);
+  gridCols = Math.ceil(W / cellPx); gridRows = Math.ceil(H / cellPx);
   letterBuckets.clear();
 
   const step = Math.max(1, Math.round(dpr * 1.5));
   for (let py = 0; py < H; py += step)
     for (let px = 0; px < W; px += step)
-      if (pixelData.data[(py * W + px) * 4 + 3] > 60)
-        letterBuckets.add(toBucket(px, py));
+      if (solidAt(px, py)) letterBuckets.add(toBucket(px, py));
+}
+
+// Whether the solid letter covers this canvas pixel (the map's alpha channel)
+function solidAt(x, y) {
+  return pixelData.data[(y * mapWidth + x) * 4 + 3] > 60;
 }
 
 function drawBlockGuide() {
   const W = guideCanvas.width, H = guideCanvas.height;
-  const { fontStr, fontSize, tx, ty, m } = blockGeom;
+  const { fontStr, fontSize, tx, ty } = blockGeom;
 
   guideCtx.clearRect(0, 0, W, H);
 
@@ -908,11 +1014,6 @@ function drawBlockGuide() {
   guideCtx.textBaseline = 'alphabetic';
   guideCtx.fillStyle    = themeColors.fill;
   guideCtx.fillText(getLetter(), tx, ty);
-  guideCtx.restore();
-
-  guideCtx.save();
-  guideCtx.font         = fontStr;
-  guideCtx.textBaseline = 'alphabetic';
   guideCtx.strokeStyle  = themeColors.guide;
   guideCtx.lineWidth    = Math.max(3, fontSize * 0.022);
   guideCtx.lineCap      = 'round';
@@ -922,36 +1023,68 @@ function drawBlockGuide() {
   guideCtx.restore();
 
   if (!inkLog.length) {
-    placeStartHintAt((tx + m.width * 0.08) / dpr, (ty - m.actualBoundingBoxAscent) / dpr, '', false);
+    const [hx, hy] = blockStartPoint();
+    placeStartHintAt(hx / dpr, hy / dpr, '', false);
   }
 }
 
+// Where the Blocks start dot goes: just inside the top of the letter, in the
+// middle of its leftmost run of pixels there (canvas px)
+function blockStartPoint() {
+  const W = mapWidth, H = mapHeight;
+  let top = -1;
+  for (let y = 0; y < H && top < 0; y++)
+    for (let x = 0; x < W; x++) if (solidAt(x, y)) { top = y; break; }
+  if (top < 0) return [W / 2, H / 2];
+  const y = Math.min(H - 1, top + Math.round(blockGeom.fontSize * 0.04));
+  let x0 = 0;
+  while (x0 < W && !solidAt(x0, y)) x0++;
+  if (x0 >= W) return [W / 2, top];
+  let x1 = x0;
+  while (x1 + 1 < W && solidAt(x1 + 1, y)) x1++;
+  return [(x0 + x1) / 2, y];
+}
+
 function toBucket(px, py) {
-  const bx = Math.min(GRID_SIZE - 1, Math.floor(px * GRID_SIZE / mapWidth));
-  const by = Math.min(GRID_SIZE - 1, Math.floor(py * GRID_SIZE / mapHeight));
-  return by * GRID_SIZE + bx;
+  return Math.floor(py / cellPx) * gridCols + Math.floor(px / cellPx);
 }
 
 // ─── Coverage detection ───────────────────────────────────
-// Returns whether the point is on the letter (for ink colour and accuracy)
-function markCoverage(cssX, cssY) {
-  return isLineMode ? markCoverageLine(cssX, cssY) : markCoverageBlock(cssX, cssY);
+// Returns whether the point is on the letter (for ink colour and accuracy).
+// fromX, fromY: where the finger moved from, so Lines mode can tell its direction.
+function markCoverage(cssX, cssY, fromX, fromY) {
+  return isLineMode ? markCoverageLine(cssX, cssY, fromX, fromY) : markCoverageBlock(cssX, cssY);
 }
 
-function markCoverageLine(cssX, cssY) {
+function markCoverageLine(cssX, cssY, fromX = cssX, fromY = cssY) {
   const px = cssX * dpr, py = cssY * dpr;
-  const r2 = (DETECT_RADIUS * dpr) ** 2;
+  const r2 = hitRadius() ** 2;
+  const mx = (cssX - fromX) * dpr, my = (cssY - fromY) * dpr;   // the finger's movement
   const near = ([x, y]) => (px - x) ** 2 + (py - y) ** 2 <= r2;
+  // Distance to the line between two sample points, so ink between samples counts too
+  const nearSeg = ([x1, y1], [x2, y2]) => {
+    const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2)) : 0;
+    return (px - x1 - t * dx) ** 2 + (py - y1 - t * dy) ** 2 <= r2;
+  };
 
   // Advance the current stroke only along its drawing direction: a point
   // counts if it's within reach of the last point reached, so starting at the
-  // wrong end or jumping into the middle does nothing.
+  // wrong end or jumping into the middle does nothing. A moving finger must
+  // also be heading the stroke's way there, so a short stroke can't be done
+  // backwards from a spot that reaches both its ends.
+  const ahead = (pts, j) => {
+    if (!mx && !my) return true;   // a tap, or the first touch
+    const [ax, ay] = pts[Math.max(0, j - 1)], [bx, by] = pts[Math.min(pts.length - 1, j + 1)];
+    return mx * (bx - ax) + my * (by - ay) > 0;
+  };
   let strokeChanged = false;
   while (currentStroke < strokes.length) {
     const s = strokes[currentStroke];
+    if (s.frontier < 0 && !near(s.pts[0])) break;   // a stroke starts at its start
     let next = -1;
     const last = Math.min(s.pts.length - 1, s.frontier + 1 + ORDER_SLACK);
-    for (let j = s.frontier + 1; j <= last; j++) if (near(s.pts[j])) next = j;
+    for (let j = s.frontier + 1; j <= last; j++) if (near(s.pts[j]) && ahead(s.pts, j)) next = j;
     if (next < 0) break;
     s.frontier = next;
     if (s.frontier + 1 >= Math.ceil(s.pts.length * STROKE_DONE)) {
@@ -962,31 +1095,35 @@ function markCoverageLine(cssX, cssY) {
   }
   if (strokeChanged && !replaying) drawGuide();   // highlight the next stroke
 
-  return strokes.some(s => s.pts.some(near));
+  return strokes.some(s => s.pts.some((p, i) => i > 0 ? nearSeg(s.pts[i - 1], p) : near(p)));
 }
 
 function markCoverageBlock(cssX, cssY) {
   const px  = cssX * dpr, py  = cssY * dpr;
-  const r   = DETECT_RADIUS * dpr;
-  const bx  = Math.floor(px * GRID_SIZE / mapWidth);
-  const by  = Math.floor(py * GRID_SIZE / mapHeight);
-  const cW  = mapWidth  / GRID_SIZE, cH = mapHeight / GRID_SIZE;
-  const br  = Math.ceil(r / Math.min(cW, cH)) + 1;
-  for (let dy = -br; dy <= br; dy++)
-    for (let dx = -br; dx <= br; dx++) {
+  const r   = Math.min(hitRadius(), STROKE_CSS * dpr);   // about what the ink visibly paints, so a part
+  const bx  = Math.floor(px / cellPx);                   // left white is not counted as coloured
+  const by  = Math.floor(py / cellPx);
+  const cW  = cellPx, cH = cellPx;
+  const brx = Math.ceil(r / cW), bry = Math.ceil(r / cH);
+  // A bucket counts when the finger's circle touches it
+  for (let dy = -bry; dy <= bry; dy++)
+    for (let dx = -brx; dx <= brx; dx++) {
       const tbx = bx + dx, tby = by + dy;
-      if (tbx < 0 || tby < 0 || tbx >= GRID_SIZE || tby >= GRID_SIZE) continue;
-      const b = tby * GRID_SIZE + tbx;
+      if (tbx < 0 || tby < 0 || tbx >= gridCols || tby >= gridRows) continue;
+      const nx = Math.max(tbx * cW, Math.min(px, (tbx + 1) * cW));
+      const ny = Math.max(tby * cH, Math.min(py, (tby + 1) * cH));
+      if ((nx - px) ** 2 + (ny - py) ** 2 > r * r) continue;
+      const b = tby * gridCols + tbx;
       if (letterBuckets.has(b)) coveredBuckets.add(b);
     }
-  // On-letter check: sample nearby pixels
-  const step = Math.max(2, Math.round(r / 7));
-  for (let dy = -r; dy <= r; dy += step)
-    for (let dx = -r; dx <= r; dx += step) {
-      if (dx * dx + dy * dy > r * r || !pixelData) continue;
+  // On-letter check: the middle of the ink (not the wider hit circle) is on or just by the letter
+  const br = STROKE_CSS / 8 * dpr, step = Math.max(1, Math.round(br / 4));
+  for (let dy = -br; dy <= br; dy += step)
+    for (let dx = -br; dx <= br; dx += step) {
+      if (dx * dx + dy * dy > br * br) continue;
       const tx = Math.round(px + dx), ty = Math.round(py + dy);
       if (tx < 0 || ty < 0 || tx >= mapWidth || ty >= mapHeight) continue;
-      if (pixelData.data[(ty * mapWidth + tx) * 4 + 3] > 60) return true;
+      if (solidAt(tx, ty)) return true;
     }
   return false;
 }
@@ -1016,15 +1153,18 @@ function accuracy() {
 }
 
 // ─── Drawing ──────────────────────────────────────────────
-function mousePos(e) {
+// A mouse event or a Touch to canvas CSS px
+function canvasPos(p) {
   const r = drawCanvas.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
+  return { x: p.clientX - r.left, y: p.clientY - r.top };
 }
 
-function touchPos(e) {
-  const r = drawCanvas.getBoundingClientRect();
-  const t = e.touches[0] || e.changedTouches[0];
-  return { x: t.clientX - r.left, y: t.clientY - r.top };
+// The finger that is drawing; other fingers and a resting palm are ignored
+let touchId = null;
+
+function findTouch(list) {
+  for (const t of list) if (t.identifier === touchId) return t;
+  return null;
 }
 
 function startDraw(pos) {
@@ -1041,15 +1181,17 @@ function contDraw(pos) {
   lastX = pos.x; lastY = pos.y;
 }
 
-// Finger lifted: if the letter is done but most of the ink missed it, start over
+// Finger lifted: the star is judged now, on all the ink, so scribbling on after the letter fills up
+// loses it; if the letter is done but most of the ink missed it, start over
 function endDraw() {
   if (!isDrawing) return;
   isDrawing = false;
+  updateProgress();
   if (!celebrated && !retryTimer && isComplete() && accuracy() < ACCURACY_MIN) tryAgain();
 }
 
 function paintSegment(x1, y1, x2, y2) {
-  const onLetter = markCoverage(x2, y2);
+  const onLetter = markCoverage(x2, y2, x1, y1);
   const segLen   = Math.hypot(x2 - x1, y2 - y1) || STROKE_CSS / 2;
   if (onLetter) inkOn += segLen; else inkOff += segLen;
 
@@ -1081,19 +1223,41 @@ function paintSegment(x1, y1, x2, y2) {
 }
 
 // Touch handlers
-function onTouchStart(e) { e.preventDefault(); startDraw(touchPos(e)); }
-function onTouchMove(e)  { e.preventDefault(); if (isDrawing) contDraw(touchPos(e)); }
-function onTouchEnd(e)   { e.preventDefault(); endDraw(); }
+function onTouchStart(e) {
+  e.preventDefault();
+  if (touchId !== null) return;
+  const t = e.changedTouches[0];
+  touchId = t.identifier;
+  startDraw(canvasPos(t));
+  if (!isDrawing) touchId = null;
+}
+function onTouchMove(e) {
+  e.preventDefault();
+  const t = findTouch(e.changedTouches);
+  if (isDrawing && t) contDraw(canvasPos(t));
+}
+function onTouchEnd(e) {
+  e.preventDefault();
+  if (!findTouch(e.changedTouches)) return;
+  touchId = null;
+  endDraw();
+}
 
 // ─── Progress & celebration ───────────────────────────────
-function updateProgress() {
+function updateProgress(mayCelebrate = true) {
   const frac = isLineMode ? getCoverage() : getCoverage() / COVER_THRESHOLD;
-  document.getElementById('progress-bar').style.width = Math.min(frac * 100, 100) + '%';
-  if (replaying || celebrated || retryTimer) return;
+  const pct = Math.min(frac * 100, 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-bg').setAttribute('aria-valuenow', String(Math.round(pct)));
+  if (!mayCelebrate || replaying || celebrated || retryTimer || isDrawing) return;
   if (isComplete() && accuracy() >= ACCURACY_MIN) celebrate();
 }
 
+let messageTimer  = null;   // hides the celebration message
+let confettiTimer = null;   // clears the confetti
+
 function showMessage(text, isRetry) {
+  clearTimeout(messageTimer);
   const msg = document.getElementById('celebration-msg');
   msg.textContent = text;
   msg.classList.toggle('retry', isRetry);
@@ -1114,13 +1278,13 @@ function celebrate() {
   savePrefs();
   syncControls();
   spawnConfetti();
-  showMessage(CELEB_MESSAGES[Math.floor(Math.random() * CELEB_MESSAGES.length)], false);
-  setTimeout(hideMessage, 1800);
+  showMessage(pickRandom(CELEB_MESSAGES), false);
+  messageTimer = setTimeout(hideMessage, 1800);
 }
 
 // Gentle "try again": no star, then a clean letter to retrace
 function tryAgain() {
-  showMessage(RETRY_MESSAGES[Math.floor(Math.random() * RETRY_MESSAGES.length)], true);
+  showMessage(pickRandom(RETRY_MESSAGES), true);
   retryTimer = setTimeout(() => {
     retryTimer = null;
     hideMessage();
@@ -1148,15 +1312,16 @@ function spawnConfetti() {
     el.style.cssText = `
       left:${8 + Math.random() * 84}%;
       width:${size}px; height:${size}px;
-      background:${colors[Math.floor(Math.random() * colors.length)]};
-      border-radius:${shapes[Math.floor(Math.random() * shapes.length)]};
+      background:${pickRandom(colors)};
+      border-radius:${pickRandom(shapes)};
       animation-delay:${(Math.random() * 0.35).toFixed(2)}s;
       animation-duration:${(0.75 + Math.random() * 0.75).toFixed(2)}s;
       transform:rotate(${Math.floor(Math.random() * 360)}deg);
     `;
     container.appendChild(el);
   }
-  setTimeout(() => { container.innerHTML = ''; }, 2200);
+  clearTimeout(confettiTimer);
+  confettiTimer = setTimeout(() => { container.innerHTML = ''; }, 2200);
 }
 
 // ─── Start hint (pulsing dot where to begin) ──────────────
@@ -1190,8 +1355,8 @@ function toggleMode() {
 
 function clearDrawing() { renderLetter(); }
 
-function prevLetter() { letterIndex = (letterIndex - 1 + 26) % 26; savePrefs(); renderLetter(); }
-function nextLetter() { letterIndex = (letterIndex + 1) % 26;      savePrefs(); renderLetter(); }
+function prevLetter() { letterIndex = (letterIndex - 1 + ALPHABET.length) % ALPHABET.length; savePrefs(); renderLetter(); }
+function nextLetter() { letterIndex = (letterIndex + 1) % ALPHABET.length; savePrefs(); renderLetter(); }
 
 function adjustSize(delta) {
   sizeStepIndex = Math.max(0, Math.min(SIZE_STEPS.length - 1, sizeStepIndex + delta));
@@ -1227,16 +1392,15 @@ function buildLetterGrid() {
 }
 
 function openGrid() {
-  document.getElementById('grid-overlay').classList.add('open');
   document.querySelectorAll('.letter-pick-btn').forEach((btn, i) => {
     btn.textContent = isUppercase ? ALPHABET[i] : ALPHABET[i].toLowerCase();
     btn.classList.toggle('active', i === letterIndex);
+    btn.setAttribute('aria-pressed', String(i === letterIndex));
   });
+  openOverlay('grid-overlay', '.letter-pick-btn.active');
 }
 
-function closeGrid() {
-  document.getElementById('grid-overlay').classList.remove('open');
-}
+function closeGrid() { closeOverlay('grid-overlay'); }
 
 // ─── Start ────────────────────────────────────────────────
 init();
