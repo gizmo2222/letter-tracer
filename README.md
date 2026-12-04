@@ -52,4 +52,4 @@ Each letter is an SVG path in a 0–100 square (`PATHS_UC`, `PATHS_LC`). Each `M
 
 ## Deploy
 
-`.github/workflows/deploy.yml` uploads `index.html` to `metacrystal.com/letter-tracer.html` over SFTP on every push to `main`, or from **Run workflow** on the Actions tab. It uses the `SFTP_USER` and `SFTP_PASSWORD` repo secrets, and the server's SSH host keys are pinned in `.github/known_hosts` (refresh with `ssh-keyscan metacrystal.com` if the host ever changes them).
+`.github/workflows/deploy.yml` uploads `index.html` to `metacrystal.com/letter-tracer.html` over SFTP on every push to `main`, or from **Run workflow** on the Actions tab (from `main` only). The upload waits for a `test` job that runs `npm test`, so a failing suite stops the deploy. It uses the `SFTP_USER` and `SFTP_PASSWORD` repo secrets, and the server's SSH host keys are pinned in `.github/known_hosts` (refresh with `ssh-keyscan metacrystal.com` if the host ever changes them).

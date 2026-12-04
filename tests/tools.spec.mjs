@@ -100,3 +100,17 @@ test('the balance script writes one row per scenario, and rejects a bad argument
     expect(node(['tools/balance.mjs']).status).toBe(1);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// P4-4, P4-5, P4-6, P4-11: the deploy workflow reads only, runs actions pinned by SHA, deploys only main
+// and only after the test job passes.
+test('the deploy workflow is read-only, pinned, main-only and gated on the tests', () => {
+  const yml = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
+  expect(yml).toMatch(/^permissions:\n  contents: read$/m);
+  const uses = [...yml.matchAll(/uses: (\S+)/g)].map(m => m[1]);
+  expect(uses.length).toBeGreaterThan(0);
+  for (const u of uses) expect(u).toMatch(/@[0-9a-f]{40}$/);
+  const deploy = yml.slice(yml.indexOf('\n  deploy:'));
+  expect(deploy).toMatch(/^    needs: test$/m);
+  expect(deploy).toMatch(/^    if: github\.ref == 'refs\/heads\/main'$/m);
+  expect(yml).toMatch(/^  test:[\s\S]*npm test/m);
+});

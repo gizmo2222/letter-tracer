@@ -17,7 +17,7 @@ Then browse to http://localhost:5501. Check touch input with the browser's devic
 ## Test
 
 Playwright loads `index.html` from disk and drives it with mouse and synthetic touch events
-(`tests/*.spec.mjs`, 94 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
+(`tests/*.spec.mjs`, 95 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
 `tests/fixtures.mjs`). Timer tests pause Playwright's fake clock after load. The first time, install the browser:
 
 ```powershell
@@ -66,8 +66,9 @@ For look and feel, still check by hand in the browser: both cases, both modes, a
 
 ## Deploy
 
-`.github/workflows/deploy.yml` uploads `index.html` over SFTP **on every push to `main`**. So a push to
-`main` is a deploy: it needs Nick's OK. Work on branches; never push `main` without asking.
+`.github/workflows/deploy.yml` uploads `index.html` over SFTP **on every push to `main`**, once its `test`
+job (`npm test`) passes; a manual run deploys only from `main`. So a push to `main` is a deploy: it needs
+Nick's OK. Work on branches; never push `main` without asking.
 
 ## How the code fits together
 
