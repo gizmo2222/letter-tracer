@@ -1,5 +1,5 @@
 // The test tools in tools/: the mutant list still fits index.html, the mutation script never
-// writes inside the repo, and the screenshot script writes what it says.
+// writes inside the repo, and the screenshot and balance scripts write what they say.
 import { test, expect } from './fixtures.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -76,4 +76,24 @@ test('the screenshot script writes one PNG per viewport and state, and rejects a
   expect(bad.status).toBe(1);
   expect(bad.stderr).toContain('unknown state');
   fs.rmSync(out, { recursive: true, force: true });
+});
+
+test('the balance script writes one row per scenario, and rejects a bad argument', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lt-balance-'));
+  try {
+    const out = path.join(dir, 'rows.json');
+    const ok = node(['tools/balance.mjs', '--out', out, '--only', 'desktop', '--sizes', '4', '--letters', 'A', '--modes', 'lines']);
+    expect(ok.stderr).toBe('');
+    expect(ok.status).toBe(0);
+    expect(ok.stdout).toContain('ok   an exact Lines trace earns a star: 1/1');
+    const rows = JSON.parse(fs.readFileSync(out, 'utf8'));
+    expect(rows.length).toBeGreaterThan(20);
+    expect(rows.every(r => r.vp === 'desktop' && r.letter === 'A' && r.mode === 'lines')).toBe(true);
+    for (const bad of [['--sizes', '9'], ['--letters', '1'], ['--modes', 'paint'], ['--only', 'watch'], ['--seed', 'x']]) {
+      const r = node(['tools/balance.mjs', '--out', out, ...bad]);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(/bad|unknown/);
+    }
+    expect(node(['tools/balance.mjs']).status).toBe(1);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

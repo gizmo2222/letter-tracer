@@ -229,8 +229,18 @@ test('colouring in a Blocks letter earns a star', async ({ page }) => {
     const { tx, ty, m } = blockGeom;
     const x0 = r.left + tx / dpr, x1 = x0 + m.width / dpr;
     const y0 = r.top + (ty - m.actualBoundingBoxAscent) / dpr, y1 = r.top + ty / dpr;
+    // One stroke per run of solid pixels in each row, as a child colours in (phase 7: sweeping the whole
+    // box, holes included, is a scribble and no longer stars)
     const out = [];
-    for (let y = y0 + 10; y < y1; y += 30) out.push([[x0, y], [x1, y]]);
+    for (let y = y0 + 10; y < y1; y += 30) {
+      const py = Math.round((y - r.top) * dpr);
+      for (let px = 0; px < mapWidth; px++) {
+        if (!solidAt(px, py)) continue;
+        const a = px;
+        while (px < mapWidth && solidAt(px, py)) px++;
+        out.push([[r.left + a / dpr, y], [r.left + (px - 1) / dpr, y]]);
+      }
+    }
     return out;
   });
   for (const row of rows) await mouseStroke(page, densify(row, 8));

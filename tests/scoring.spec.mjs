@@ -233,7 +233,7 @@ test.describe('thresholds', () => {
     const r = await page.evaluate(() => {
       const [p0, p1] = strokes[0].pts;
       const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
-      const R = DETECT_RADIUS * dpr, out = R + Math.min(1, d / 2);   // just out of reach of p0, in reach of p1
+      const R = hitRadius(), out = R + Math.min(1, d / 2);   // just out of reach of p0, in reach of p1
       const at = k => [p0[0] + (p1[0] - p0[0]) / d * k, p0[1] + (p1[1] - p0[1]) / d * k];
       const [x, y] = at(out);
       const nearP1 = Math.hypot(x - p1[0], y - p1[1]) <= R;
@@ -265,14 +265,14 @@ test.describe('thresholds', () => {
   test('the Blocks brush colours the buckets its circle touches, not the square around it', async ({ page }) => {
     await loadApp(page, { lineMode: false });
     const r = await page.evaluate(() => {
-      for (let b = 0; b < GRID_SIZE * GRID_SIZE; b++) letterBuckets.add(b);   // every bucket counts
+      for (let b = 0; b < gridCols * gridRows; b++) letterBuckets.add(b);   // every bucket counts
       coveredBuckets.clear();
       const cx = drawCanvas.width / dpr / 2, cy = drawCanvas.height / dpr / 2;
       markCoverageBlock(cx, cy);
-      const px = cx * dpr, py = cy * dpr, rad = DETECT_RADIUS * dpr;
-      const cW = mapWidth / GRID_SIZE, cH = mapHeight / GRID_SIZE;
+      const px = cx * dpr, py = cy * dpr, rad = Math.min(hitRadius(), STROKE_CSS * dpr);
+      const cW = cellPx, cH = cellPx;
       const far = [...coveredBuckets].filter(b => {
-        const bx = b % GRID_SIZE, by = Math.floor(b / GRID_SIZE);
+        const bx = b % gridCols, by = Math.floor(b / gridCols);
         const nx = Math.max(bx * cW, Math.min(px, (bx + 1) * cW));
         const ny = Math.max(by * cH, Math.min(py, (by + 1) * cH));
         return Math.hypot(nx - px, ny - py) > rad;
@@ -321,7 +321,8 @@ test('the tuning constants match the table in README.md', async ({ page }) => {
   const documented = Object.fromEntries(
     [...readme.matchAll(/^\| `([A-Z_]+)` \| ([\d.]+) \|/gm)].map(m => [m[1], Number(m[2])]));
   expect(Object.keys(documented).sort()).toEqual(
-    ['ACCURACY_MIN', 'COVER_THRESHOLD', 'DETECT_RADIUS', 'ORDER_SLACK', 'STROKE_DONE']);
+    ['ACCURACY_MIN', 'BUCKETS_PER_LETTER', 'COVER_THRESHOLD', 'DETECT_MIN', 'DETECT_RADIUS', 'DETECT_SHARE',
+     'ORDER_SLACK', 'STROKE_DONE']);
   await loadApp(page);
   const names = Object.keys(documented);
   const actual = await page.evaluate(n => Object.fromEntries(n.map(k => [k, eval(k)])), names);

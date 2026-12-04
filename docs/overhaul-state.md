@@ -13,7 +13,7 @@ cut from `main` at 64e00c5.
 | 4 | Security | done | overhaul/phase-4 |
 | 5 | Clean-up | done | overhaul/phase-5 |
 | 6 | UI | done | overhaul/phase-6 |
-| 7 | Simulation or game balance | todo | |
+| 7 | Simulation or game balance | done | overhaul/phase-7 |
 | 8 | Research | skipped (not run by the overhaul; `/research` does it when Nick asks) | |
 | 9 | Wrap-up | todo | |
 | 10 | Land | todo | |
@@ -80,6 +80,23 @@ cut from `main` at 64e00c5.
 - `user-scalable=no` kept on purpose (P6-11): pinch zoom while tracing would move the letter under the child.
 - Tool tests go in `tests/tools.spec.mjs`: `mutate.mjs` leaves that file out of its scratch copy. Test count now 84.
 
+- Phase 7 done in this session: one file of app code. Balance is `node tools/balance.mjs`; its rules live in
+  `tests/scenarios.mjs` and each rule that once broke has a fast guard in `tests/balance.spec.mjs`.
+- One `ACCURACY_MIN` 0.70 for both modes (was 0.60 Lines / a separate Blocks floor): the lowest that stops
+  every square scribble while a 10 px wobble and colouring at a 25 px gap still always star.
+- Hit radius: `DETECT_SHARE` 0.09 of the letter's size, between `DETECT_MIN` 12 and `DETECT_RADIUS` 25 px.
+  Blocks: ink is on the letter when the brush centre is within `STROKE_CSS/8` of solid; the brush counts
+  at most `STROKE_CSS` round the finger; `BUCKETS_PER_LETTER` 25 replaces the fixed `GRID_SIZE`.
+- The star is judged when the finger lifts, on all the ink, not mid-stroke (P7-7).
+- Scenario judgements: the scribble square is the letter's box plus a tenth of the letter (at least 0.8 of
+  it), so wide M is not judged on a square smaller than itself; partial colouring is cut by area, not
+  height; colour rows are evenly spaced. The bugs.spec Blocks O test now colours the solid runs, since the
+  narrower brush no longer fills O from its centre line.
+- Generated scenarios: spiral kept under the scribble rule; spokes logged only (P7-9: counting each cell
+  once would stop them but halve stars for 10 px overshoot); random-angle zigzag and grid taps dropped as weak.
+- `STROKE_DONE` 0.85 kept (P2-14 declined): need at the star is at least 0.73. The Lines guide at 70% of the
+  ink width (P6 note) was played by every Lines scenario; nothing to change.
+
 ## Phase notes
 
 ### Phase 1 (done)
@@ -117,6 +134,12 @@ cut from `main` at 64e00c5.
 - New `tests/ui.spec.mjs` (13 tests, each seen failing on phase 5 code but the three already-passing themes) and a screens test: 84 tests, 100% lines; the 8 mutants on changed lines killed (M18 find text updated).
 - Phase 7: Blocks redraw is ~65 ms at 3x density (P6-10), fine per letter. `node tools/screens.mjs --out <folder>` reshoots every screen.
 
+### Phase 7 (done)
+- 11 findings (P7-1 to P7-11): 10 fixed, 1 declined (P7-9, spokes); P2-14 declined, P2-16 fixed. 36,192 scripted
+  scenarios (`node tools/balance.mjs`, 5 min): every rule passes, all 52 letters finish in both modes, no scribble stars.
+- Spikes left by design: Lines wobble 25 px stars least on H (58%), Blocks 10 px overshoot least on i j l (42%).
+  94 tests, 100% lines; mutants M28, M56-M62 run and killed (62 in the list; the full run was not repeated).
+
 ## Deploy steps
 
 Fixes that only take effect after a deploy, a migration or a settings change:
@@ -130,3 +153,5 @@ Fixes that only take effect after a deploy, a migration or a settings change:
   login, for Nick to make (a protected `production` environment for `main` covers P4-4 and P4-10).
 - Phase 5's clean-up is in `index.html` and should behave the same; live only with the push to `main`.
 - Phase 6's UI fixes (P6-1 to P6-9) are in `index.html`: live only with the push to `main`.
+- Phase 7's balance fixes (P7-1 to P7-8: accuracy floor, hit radius, Blocks brush and grid, star on lift)
+  are in `index.html`: live only with the push to `main`, which needs Nick's OK.

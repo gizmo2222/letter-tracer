@@ -1,6 +1,6 @@
 [
   {"id": "M1",  "area": "config",  "find": "COVER_THRESHOLD = 0.80", "replace": "COVER_THRESHOLD = 0.95"},
-  {"id": "M2",  "area": "config",  "find": "ACCURACY_MIN    = 0.60", "replace": "ACCURACY_MIN    = 0.30"},
+  {"id": "M2",  "area": "config",  "find": "ACCURACY_MIN    = 0.70", "replace": "ACCURACY_MIN    = 0.30"},
   {"id": "M3",  "area": "config",  "find": "DETECT_RADIUS   = 25", "replace": "DETECT_RADIUS   = 8"},
   {"id": "M4",  "area": "config",  "find": "ORDER_SLACK     = 3", "replace": "ORDER_SLACK     = 0"},
   {"id": "M5",  "area": "config",  "find": "STROKE_DONE     = 0.85", "replace": "STROKE_DONE     = 0.60"},
@@ -26,7 +26,7 @@
   {"id": "M25", "area": "scoring", "find": ": getCoverage() >= COVER_THRESHOLD;", "replace": ": getCoverage() > COVER_THRESHOLD;"},
   {"id": "M26", "area": "scoring", "find": "(i === currentStroke ? s.frontier + 1 : 0)", "replace": "(i === currentStroke ? s.frontier : 0)"},
   {"id": "M27", "area": "scoring", "find": "const frac = isLineMode ? getCoverage() : getCoverage() / COVER_THRESHOLD;", "replace": "const frac = getCoverage();"},
-  {"id": "M28", "area": "scoring", "find": "if (!mayCelebrate || replaying || celebrated || retryTimer) return;", "replace": "if (!mayCelebrate || replaying || retryTimer) return;"},
+  {"id": "M28", "area": "scoring", "find": "if (!mayCelebrate || replaying || celebrated || retryTimer || isDrawing) return;", "replace": "if (!mayCelebrate || replaying || retryTimer || isDrawing) return;"},
   {"id": "M29", "area": "feedback","find": "  celebrated = true;\n  totalStars++;", "replace": "  celebrated = true;"},
   {"id": "M30", "area": "input",   "find": "if (retryTimer) return;   // wait for the \"try again\" reset", "replace": ""},
   {"id": "M31", "area": "feedback","find": "    hideMessage();\n    renderLetter();\n  }, 1600);", "replace": "    hideMessage();\n  }, 1600);"},
@@ -41,7 +41,7 @@
   {"id": "M40", "area": "input",   "find": "  if (touchId !== null) return;\n  const t = e.changedTouches[0];", "replace": "  const t = e.changedTouches[0];"},
   {"id": "M41", "area": "input",   "find": "e => { if (e.button === 0) startDraw(canvasPos(e)); }", "replace": "e => { startDraw(canvasPos(e)); }"},
   {"id": "M42", "area": "lines",   "find": "if (s.frontier < 0 && !near(s.pts[0])) break;", "replace": "if (s.frontier < 0 && !near(s.pts[0]) && !near(s.pts[1])) break;"},
-  {"id": "M43", "area": "lines",   "find": "for (let j = s.frontier + 1; j <= last; j++) if (near(s.pts[j])) next = j;", "replace": "for (let j = 0; j < s.pts.length; j++) if (near(s.pts[j])) next = j;"},
+  {"id": "M43", "area": "lines",   "find": "for (let j = s.frontier + 1; j <= last; j++) if (near(s.pts[j]) && ahead(s.pts, j)) next = j;", "replace": "for (let j = 0; j < s.pts.length; j++) if (near(s.pts[j]) && ahead(s.pts, j)) next = j;"},
   {"id": "M44", "area": "lines",   "find": "return strokes.some(s => s.pts.some((p, i) => i > 0 ? nearSeg(s.pts[i - 1], p) : near(p)));", "replace": "return strokes.some(s => s.pts.some(p => near(p)));"},
   {"id": "M45", "area": "lines",   "find": "if (strokeChanged && !replaying) drawGuide();", "replace": ""},
   {"id": "M46", "area": "blocks",  "find": "if ((nx - px) ** 2 + (ny - py) ** 2 > r * r) continue;", "replace": ""},
@@ -53,5 +53,12 @@
   {"id": "M52", "area": "render",  "find": "updateProgress(false);   // a rescale may finish the letter", "replace": "updateProgress();   // a rescale may finish the letter"},
   {"id": "M53", "area": "feedback","find": "  clearTimeout(messageTimer);\n  const msg", "replace": "  const msg"},
   {"id": "M54", "area": "input",   "find": "if ((e.buttons & 1) === 0) { endDraw(); return; }", "replace": ""},
-  {"id": "M55", "area": "letters", "find": "Q58,18 58,48 L58,82 M58,50", "replace": "Q58,18 58,48 M58,50"}
+  {"id": "M55", "area": "letters", "find": "Q58,18 58,48 L58,82 M58,50", "replace": "Q58,18 58,48 M58,50"},
+  {"id": "M56", "area": "lines",   "find": "if (near(s.pts[j]) && ahead(s.pts, j)) next = j;", "replace": "if (near(s.pts[j])) next = j;"},
+  {"id": "M57", "area": "config",  "find": "DETECT_SHARE    = 0.09", "replace": "DETECT_SHARE    = 0.30"},
+  {"id": "M58", "area": "blocks",  "find": "const br = STROKE_CSS / 8 * dpr", "replace": "const br = DETECT_RADIUS * dpr"},
+  {"id": "M59", "area": "config",  "find": "DETECT_MIN      = 12", "replace": "DETECT_MIN      = 2"},
+  {"id": "M60", "area": "scoring", "find": "replaying || celebrated || retryTimer || isDrawing) return;", "replace": "replaying || celebrated || retryTimer) return;"},
+  {"id": "M61", "area": "blocks",  "find": "const r   = Math.min(hitRadius(), STROKE_CSS * dpr);", "replace": "const r   = hitRadius();"},
+  {"id": "M62", "area": "blocks",  "find": "BUCKETS_PER_LETTER = 25", "replace": "BUCKETS_PER_LETTER = 6"}
 ]

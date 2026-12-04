@@ -468,10 +468,13 @@
 const ALPHABET        = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const COVER_THRESHOLD = 0.80;    // Blocks mode: share of the letter the child must colour in
 const STROKE_DONE     = 0.85;    // Lines mode: share of a stroke traced, in order, to finish it
-const ACCURACY_MIN    = 0.60;    // share of the ink that must land on the letter to earn a star
+const ACCURACY_MIN    = 0.70;    // share of the ink that must land on the letter to earn a star (a fat
+                                 // Blocks letter fills up to 60% of its box, so scribbling there must fall short)
 const ORDER_SLACK     = 3;       // Lines mode: points ahead of the finger that still count (absorbs jitter)
 const STROKE_CSS      = 15;      // drawing stroke width (CSS px)
-const DETECT_RADIUS   = 25;      // on-letter hit radius (CSS px)
+const DETECT_RADIUS   = 25;      // on-letter hit radius (CSS px), at most
+const DETECT_SHARE    = 0.09;    // ...and at most this share of the letter's size, so small letters stay strict
+const DETECT_MIN      = 12;      // ...but never under this (CSS px), so a finger can still hit a tiny letter
 const CELEB_MESSAGES  = ['Amazing!','Great job!','Perfect!','Awesome!','You did it!','Superstar!'];
 const RETRY_MESSAGES  = ['Stay on the line!','Almost! Try again','Follow the dots!'];
 const STORE_KEY       = 'lettertracer:v1';
@@ -666,7 +669,8 @@ let strokes       = [];
 let currentStroke = 0;
 
 // Blocks mode coverage (pixel buckets)
-const GRID_SIZE    = 38;
+const BUCKETS_PER_LETTER = 25;   // buckets across the letter's size, so a small letter is measured as finely as a big one
+let cellPx = 1, gridCols = 1, gridRows = 1;   // bucket side (canvas px) and grid, set by buildPixelMap
 let pixelData      = null;
 let blockGeom      = null;
 let letterBuckets  = new Set();
@@ -800,6 +804,12 @@ function getLetter() {
 
 function getPathStr() {
   return isUppercase ? PATHS_UC[getLetter()] : PATHS_LC[getLetter()];
+}
+
+// The on-letter hit radius in canvas px: DETECT_RADIUS on a big letter, shrinking with a small one
+function hitRadius() {
+  const size = letterTransform().scale * 100;
+  return Math.max(DETECT_MIN * dpr, Math.min(DETECT_RADIUS * dpr, DETECT_SHARE * size));
 }
 
 // Returns { ox, oy, scale } mapping 0-100 letter space → physical canvas pixels
@@ -978,6 +988,8 @@ function buildPixelMap() {
 
   pixelData = ctx.getImageData(0, 0, W, H);
   mapWidth = W; mapHeight = H;
+  cellPx   = Math.max(1, fontSize / BUCKETS_PER_LETTER);
+  gridCols = Math.ceil(W / cellPx); gridRows = Math.ceil(H / cellPx);
   letterBuckets.clear();
 
   const step = Math.max(1, Math.round(dpr * 1.5));
@@ -1034,20 +1046,20 @@ function blockStartPoint() {
 }
 
 function toBucket(px, py) {
-  const bx = Math.min(GRID_SIZE - 1, Math.floor(px * GRID_SIZE / mapWidth));
-  const by = Math.min(GRID_SIZE - 1, Math.floor(py * GRID_SIZE / mapHeight));
-  return by * GRID_SIZE + bx;
+  return Math.floor(py / cellPx) * gridCols + Math.floor(px / cellPx);
 }
 
 // ─── Coverage detection ───────────────────────────────────
-// Returns whether the point is on the letter (for ink colour and accuracy)
-function markCoverage(cssX, cssY) {
-  return isLineMode ? markCoverageLine(cssX, cssY) : markCoverageBlock(cssX, cssY);
+// Returns whether the point is on the letter (for ink colour and accuracy).
+// fromX, fromY: where the finger moved from, so Lines mode can tell its direction.
+function markCoverage(cssX, cssY, fromX, fromY) {
+  return isLineMode ? markCoverageLine(cssX, cssY, fromX, fromY) : markCoverageBlock(cssX, cssY);
 }
 
-function markCoverageLine(cssX, cssY) {
+function markCoverageLine(cssX, cssY, fromX = cssX, fromY = cssY) {
   const px = cssX * dpr, py = cssY * dpr;
-  const r2 = (DETECT_RADIUS * dpr) ** 2;
+  const r2 = hitRadius() ** 2;
+  const mx = (cssX - fromX) * dpr, my = (cssY - fromY) * dpr;   // the finger's movement
   const near = ([x, y]) => (px - x) ** 2 + (py - y) ** 2 <= r2;
   // Distance to the line between two sample points, so ink between samples counts too
   const nearSeg = ([x1, y1], [x2, y2]) => {
@@ -1058,14 +1070,21 @@ function markCoverageLine(cssX, cssY) {
 
   // Advance the current stroke only along its drawing direction: a point
   // counts if it's within reach of the last point reached, so starting at the
-  // wrong end or jumping into the middle does nothing.
+  // wrong end or jumping into the middle does nothing. A moving finger must
+  // also be heading the stroke's way there, so a short stroke can't be done
+  // backwards from a spot that reaches both its ends.
+  const ahead = (pts, j) => {
+    if (!mx && !my) return true;   // a tap, or the first touch
+    const [ax, ay] = pts[Math.max(0, j - 1)], [bx, by] = pts[Math.min(pts.length - 1, j + 1)];
+    return mx * (bx - ax) + my * (by - ay) > 0;
+  };
   let strokeChanged = false;
   while (currentStroke < strokes.length) {
     const s = strokes[currentStroke];
     if (s.frontier < 0 && !near(s.pts[0])) break;   // a stroke starts at its start
     let next = -1;
     const last = Math.min(s.pts.length - 1, s.frontier + 1 + ORDER_SLACK);
-    for (let j = s.frontier + 1; j <= last; j++) if (near(s.pts[j])) next = j;
+    for (let j = s.frontier + 1; j <= last; j++) if (near(s.pts[j]) && ahead(s.pts, j)) next = j;
     if (next < 0) break;
     s.frontier = next;
     if (s.frontier + 1 >= Math.ceil(s.pts.length * STROKE_DONE)) {
@@ -1081,27 +1100,27 @@ function markCoverageLine(cssX, cssY) {
 
 function markCoverageBlock(cssX, cssY) {
   const px  = cssX * dpr, py  = cssY * dpr;
-  const r   = DETECT_RADIUS * dpr;
-  const bx  = Math.floor(px * GRID_SIZE / mapWidth);
-  const by  = Math.floor(py * GRID_SIZE / mapHeight);
-  const cW  = mapWidth  / GRID_SIZE, cH = mapHeight / GRID_SIZE;
+  const r   = Math.min(hitRadius(), STROKE_CSS * dpr);   // about what the ink visibly paints, so a part
+  const bx  = Math.floor(px / cellPx);                   // left white is not counted as coloured
+  const by  = Math.floor(py / cellPx);
+  const cW  = cellPx, cH = cellPx;
   const brx = Math.ceil(r / cW), bry = Math.ceil(r / cH);
   // A bucket counts when the finger's circle touches it
   for (let dy = -bry; dy <= bry; dy++)
     for (let dx = -brx; dx <= brx; dx++) {
       const tbx = bx + dx, tby = by + dy;
-      if (tbx < 0 || tby < 0 || tbx >= GRID_SIZE || tby >= GRID_SIZE) continue;
+      if (tbx < 0 || tby < 0 || tbx >= gridCols || tby >= gridRows) continue;
       const nx = Math.max(tbx * cW, Math.min(px, (tbx + 1) * cW));
       const ny = Math.max(tby * cH, Math.min(py, (tby + 1) * cH));
       if ((nx - px) ** 2 + (ny - py) ** 2 > r * r) continue;
-      const b = tby * GRID_SIZE + tbx;
+      const b = tby * gridCols + tbx;
       if (letterBuckets.has(b)) coveredBuckets.add(b);
     }
-  // On-letter check: sample nearby pixels
-  const step = Math.max(2, Math.round(r / 7));
-  for (let dy = -r; dy <= r; dy += step)
-    for (let dx = -r; dx <= r; dx += step) {
-      if (dx * dx + dy * dy > r * r) continue;
+  // On-letter check: the middle of the ink (not the wider hit circle) is on or just by the letter
+  const br = STROKE_CSS / 8 * dpr, step = Math.max(1, Math.round(br / 4));
+  for (let dy = -br; dy <= br; dy += step)
+    for (let dx = -br; dx <= br; dx += step) {
+      if (dx * dx + dy * dy > br * br) continue;
       const tx = Math.round(px + dx), ty = Math.round(py + dy);
       if (tx < 0 || ty < 0 || tx >= mapWidth || ty >= mapHeight) continue;
       if (solidAt(tx, ty)) return true;
@@ -1162,15 +1181,17 @@ function contDraw(pos) {
   lastX = pos.x; lastY = pos.y;
 }
 
-// Finger lifted: if the letter is done but most of the ink missed it, start over
+// Finger lifted: the star is judged now, on all the ink, so scribbling on after the letter fills up
+// loses it; if the letter is done but most of the ink missed it, start over
 function endDraw() {
   if (!isDrawing) return;
   isDrawing = false;
+  updateProgress();
   if (!celebrated && !retryTimer && isComplete() && accuracy() < ACCURACY_MIN) tryAgain();
 }
 
 function paintSegment(x1, y1, x2, y2) {
-  const onLetter = markCoverage(x2, y2);
+  const onLetter = markCoverage(x2, y2, x1, y1);
   const segLen   = Math.hypot(x2 - x1, y2 - y1) || STROKE_CSS / 2;
   if (onLetter) inkOn += segLen; else inkOff += segLen;
 
@@ -1228,7 +1249,7 @@ function updateProgress(mayCelebrate = true) {
   const pct = Math.min(frac * 100, 100);
   document.getElementById('progress-bar').style.width = pct + '%';
   document.getElementById('progress-bg').setAttribute('aria-valuenow', String(Math.round(pct)));
-  if (!mayCelebrate || replaying || celebrated || retryTimer) return;
+  if (!mayCelebrate || replaying || celebrated || retryTimer || isDrawing) return;
   if (isComplete() && accuracy() >= ACCURACY_MIN) celebrate();
 }
 

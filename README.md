@@ -37,11 +37,14 @@ The constants at the top of the script:
 
 | Constant | Default | Meaning |
 |---|---|---|
-| `ACCURACY_MIN` | 0.60 | Share of the ink that must be on the letter for a star |
+| `ACCURACY_MIN` | 0.70 | Share of the ink that must be on the letter for a star (a fat Blocks letter fills up to 60% of its box) |
 | `STROKE_DONE` | 0.85 | Lines mode: share of a stroke to trace, in order, to finish it |
 | `COVER_THRESHOLD` | 0.80 | Blocks mode: share of the letter to colour in |
+| `BUCKETS_PER_LETTER` | 25 | Blocks mode: coverage buckets across the letter's size; the brush counts at most `STROKE_CSS` round the finger |
 | `ORDER_SLACK` | 3 | Lines mode: how far ahead of the finger a point may still count (absorbs wobble) |
-| `DETECT_RADIUS` | 25 | How close (CSS px) to the line counts as on it |
+| `DETECT_RADIUS` | 25 | How close (CSS px) to the line counts as on it, at most |
+| `DETECT_SHARE` | 0.09 | ...and at most this share of the letter's size, so small letters stay strict |
+| `DETECT_MIN` | 12 | ...but never under this (CSS px) |
 
 ## Letter shapes
 
