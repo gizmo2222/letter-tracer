@@ -2,7 +2,7 @@
 
 | id | file:line | what | status | reason |
 |---|---|---|---|---|
-| P1-1 | .github/workflows/deploy.yml:3 | The workflow deploys `index.html` to the live site on every push to `main`, while the overhaul brief says the site is deployed from the separate `metacrystal-site` repo. Two deploy paths may disagree; which one is real, and whether this workflow should stay, is Nick's call. | deferred | needs-nick |
+| P1-1 | .github/workflows/deploy.yml:3 | The workflow deploys `index.html` to the live site on every push to `main`, while the overhaul brief says the site is deployed from the separate `metacrystal-site` repo. Two deploy paths may disagree; which one is real, and whether this workflow should stay, is Nick's call. Phase 10: settled. The live page was byte-identical to `main`'s `index.html` and `metacrystal-site` has no letter-tracer file, so this workflow is the only deploy path; Nick confirmed it stays. | fixed | |
 | P2-1 | index.html:774 | Rescaling (size buttons, rotation, resize) replays the kept ink and re-scores it; if the replay finishes the letter, a star is awarded with nobody drawing. Found three times (state, lines, blocks); merged. | fixed | |
 | P2-2 | index.html:721 | A resize mid-stroke leaves `lastX`/`lastY` at the old layout, so the next move draws and scores a stray segment across the canvas. | fixed | |
 | P2-3 | index.html:648 | `dpr` was read once at load, so browser zoom or a move to another monitor left the canvases blurry and mis-scaled. Now re-read on every resize and on a resolution media change. | fixed | |

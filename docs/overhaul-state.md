@@ -16,7 +16,7 @@ cut from `main` at 64e00c5.
 | 7 | Simulation or game balance | done | overhaul/phase-7 |
 | 8 | Research | skipped (not run by the overhaul; `/research` does it when Nick asks) | |
 | 9 | Wrap-up | done | overhaul/phase-9 |
-| 10 | Land | todo | |
+| 10 | Land | done | merged into `main` (39f82d1), phase branches deleted |
 
 ## Which phases apply
 
@@ -152,6 +152,18 @@ cut from `main` at 64e00c5.
 - `docs/overhaul-summary.md`: what changed per phase, what was left (six deploy items for Nick, P1-1) and
   the top ten next steps. Phase 10: decide P1-1 before the push, since it decides where the deploy goes.
 
+### Phase 10 (done)
+- Nick's choices: workflow fixes P4-4 (manual run deploys from `main` only), P4-5 (`permissions: contents:
+  read`), P4-6 (actions pinned by SHA) and a `test` job that gates the deploy (bed5e38); P1-1 settled (this
+  workflow is the only deploy path); phase 7's stricter scoring ships; the rest deferred (list below).
+- Merged `overhaul/phase-9` into `main` with `--no-ff` (39f82d1); the eight phase branches deleted.
+- First push: the new `test` job failed on Linux (🎨 button 43 px wide, under the 44 px floor), so nothing
+  deployed. Fixed with `min-width: 44px` on `.btn` and a narrow-glyph test (P10-1, af9eea0; 96 tests).
+- Second push (run 47398217097): test and deploy succeeded. The live page is byte-identical to `main`'s
+  `index.html`, loads with no console errors, and the theme button is 44.9 px wide.
+- Full mutation run on 39f82d1: M1-M37 all killed when this was written; the remaining 25 were still
+  running (mutants slowed to 1-6 minutes each). Rerun with `node tools/mutate.mjs --work <new folder>`.
+
 ## Deploy steps
 
 Fixes that only take effect after a deploy, a migration or a settings change:
@@ -168,3 +180,28 @@ Fixes that only take effect after a deploy, a migration or a settings change:
 - Phase 7's balance fixes (P7-1 to P7-8: accuracy floor, hit radius, Blocks brush and grid, star on lift)
   are in `index.html`: live only with the push to `main`, which needs Nick's OK.
 - Phase 9 changed only docs and a test helper: nothing new to deploy.
+- Phase 10: all of the above went live with the push of af9eea0 (run 47398217097, test then deploy).
+
+## Deferred
+
+Left by Nick's choice at phase 10; pick up with `/backlog`. Rows are in `docs/overhaul-findings.md`.
+
+- P4-7: the deploy signs in to SFTP with a password (`sshpass`). Swap it for an SSH key restricted to SFTP into
+  the site folder (server change, then a `SFTP_KEY` secret and `sftp -i` in `deploy.yml`).
+- P4-8 + P5-13: no Content-Security-Policy. A useful one needs the inline `onclick` attributes moved to
+  `addEventListener` (P5-13) or `'unsafe-inline'`, then a check that the live host serves it unchanged.
+- P4-10: the SFTP secrets are repo-wide. Move them into a protected `production` environment limited to
+  `main` and add `environment: production` to the `deploy` job (GitHub settings plus one workflow line).
+- P4-11: `main` has no branch protection or ruleset, and the repo's default branch is still `master` at its
+  first commit. The `test` job now gates the deploy, but a direct push still deploys once it passes.
+  Settings only: protect `main` (require the `test` check) and make `main` the default branch.
+- P7-11 spikes: Lines with a 25 px wobble stars least on H (58%); Blocks with a 10 px overshoot least on
+  i, j, l (42%). `node tools/balance.mjs` reproduces both. Left as by design.
+- P9-2 follow-up: `Test-DocMap.ps1` (Nick's shared tool, outside this repo) checks only that the symbol's
+  name is on a row's first line, so a call site passes. It should check for the declaration. Its `-Fix`
+  also guessed the `deploy` row's range wrong at phase 10 (fixed by hand).
+- `actions/setup-node` v4 targets Node 20, which GitHub warns is deprecated. Bump to a release on Node 24 and
+  re-pin its SHA (the tools test checks every `uses:` is pinned).
+- Declined, for the record: P2-14 (`STROKE_DONE` 0.85 stays), P5-11 (no split bucket helper), P6-10 (Blocks
+  redraw ~65 ms per letter change is fine), P6-11 (`user-scalable=no` kept so pinches don't zoom while
+  tracing), P6-12 (no `<noscript>`), P7-9 (spokes star 6% on B K N R in Blocks).

@@ -110,6 +110,6 @@ Line ranges for every key symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md). Chec
 
 ## Overhaul
 
-A multi-session quality pass (round 1) ran phases 1-7 and 9 on branches `overhaul/phase-N`; landing is
-phase 10. Its ledger is `docs/overhaul-state.md`, its findings `docs/overhaul-findings.md`, and what
+A multi-session quality pass (round 1) ran phases 1-7 and 9 on branches `overhaul/phase-N` and landed on
+`main` in phase 10 (deferred items: the "Deferred" list in the state file, picked up with `/backlog`). Its ledger is `docs/overhaul-state.md`, its findings `docs/overhaul-findings.md`, and what
 changed, what was left and what to do next are in `docs/overhaul-summary.md`.
