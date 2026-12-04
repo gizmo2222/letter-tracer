@@ -255,6 +255,20 @@ test.describe('saved settings', () => {
     expect(errors).toEqual([]);
   });
 
+  // P4-1: localStorage is shared by every page on the site's origin, so a saved theme may be any string
+  test('a saved theme named after an Object property does not stop the app', async ({ page }) => {
+    for (const theme of ['toString', '__proto__', 'constructor', 'hasOwnProperty']) {
+      const errors = [];
+      page.removeAllListeners('pageerror');
+      page.on('pageerror', e => errors.push(e.message));
+      await loadApp(page, { theme });
+      expect(await page.evaluate(() => activeThemeName), theme).toBe('Night');
+      await traceLetter(page);
+      expect((await state(page)).celebrated, theme).toBe(true);
+      expect(errors, theme).toEqual([]);
+    }
+  });
+
   test('blocked storage does not stop the app', async ({ page }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));

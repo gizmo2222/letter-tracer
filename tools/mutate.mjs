@@ -12,7 +12,17 @@ const repo = path.resolve('.');
 const work = opt('--work') && path.resolve(opt('--work'));
 const dryRun = args.includes('--dry-run');
 if (!work) { console.error('Give --work <scratch dir> (outside this repo).'); process.exit(2); }
-if ((work + path.sep).startsWith(repo + path.sep)) { console.error('--work must be outside the repo.'); process.exit(2); }
+// The work folder is emptied before each run, so it must not hold the repo, sit inside it, or be a
+// folder this script did not make (it leaves MARKER there). Windows paths compare in any case.
+const MARKER = '.lt-mutate-work';
+const fold = p => (process.platform === 'win32' ? p.toLowerCase() : p).replace(/[\\/]+$/, '') + path.sep;
+if (fold(work).startsWith(fold(repo)) || fold(repo).startsWith(fold(work))) {
+  console.error('--work must be outside the repo.'); process.exit(2);
+}
+if (fs.existsSync(work) && fs.readdirSync(work).length && !fs.existsSync(path.join(work, MARKER))) {
+  console.error(`--work ${work} is not empty and not a mutation work folder (no ${MARKER}); give a new folder.`);
+  process.exit(2);
+}
 
 const only = opt('--only') ? new Set(opt('--only').split(',')) : null;
 const mutants = JSON.parse(fs.readFileSync(path.join(repo, 'tools', 'mutants.json'), 'utf8'))
@@ -31,6 +41,7 @@ if (dryRun) { console.log(`${mutants.length} mutants, each matching once. Would 
 // Scratch copy: the app, the tests and config, and a junction to node_modules
 fs.rmSync(work, { recursive: true, force: true });
 fs.mkdirSync(work, { recursive: true });
+fs.writeFileSync(path.join(work, MARKER), 'Made by tools/mutate.mjs; it empties this folder on each run.\n');
 // README.md: a test checks the documented constants against the page
 for (const f of ['package.json', 'playwright.config.mjs', 'README.md']) fs.copyFileSync(path.join(repo, f), path.join(work, f));
 // tools.spec.mjs checks the tools themselves, which the scratch copy does not have

@@ -6,7 +6,7 @@
   {"id": "M5",  "area": "config",  "find": "STROKE_DONE     = 0.85", "replace": "STROKE_DONE     = 0.60"},
   {"id": "M6",  "area": "prefs",   "find": "p.size < SIZE_STEPS.length", "replace": "p.size <= SIZE_STEPS.length"},
   {"id": "M7",  "area": "prefs",   "find": "p.letter < 26", "replace": "p.letter <= 26"},
-  {"id": "M8",  "area": "prefs",   "find": "if (THEMES[p.theme]) activeThemeName = p.theme;", "replace": ""},
+  {"id": "M8",  "area": "prefs",   "find": "if (Object.prototype.hasOwnProperty.call(THEMES, p.theme)) activeThemeName = p.theme;", "replace": ""},
   {"id": "M9",  "area": "prefs",   "find": "stars: totalStars, letter: letterIndex,", "replace": "stars: totalStars,"},
   {"id": "M10", "area": "prefs",   "find": "Number.isInteger(p.size)", "replace": "typeof p.size === 'number'"},
   {"id": "M11", "area": "controls","find": "letterIndex = (letterIndex - 1 + 26) % 26", "replace": "letterIndex = Math.max(0, letterIndex - 1)"},

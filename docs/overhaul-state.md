@@ -10,7 +10,7 @@ cut from `main` at 64e00c5.
 | 1 | Map | done | overhaul/phase-1 |
 | 2 | Bug hunt | done | overhaul/phase-2 |
 | 3 | Tests | done | overhaul/phase-3 |
-| 4 | Security | todo | |
+| 4 | Security | done | overhaul/phase-4 |
 | 5 | Clean-up | todo | |
 | 6 | UI | todo | |
 | 7 | Simulation or game balance | todo | |
@@ -62,6 +62,12 @@ cut from `main` at 64e00c5.
   README.md too. Phase 7 tuning should expect that test to fail until it does.
 - Default test timeout raised to 60 s (P3-7) after a timeout under full CPU from other projects.
 
+- Phase 4 done in this session (one file of app code, two tool scripts); an independent read-only Opus
+  sweep agreed and added P4-10/P4-11. The skeptic worker stalled and was stopped; the session checked each
+  finding itself (bypasses tried: drive root, junction, case, relative and trailing-separator paths).
+- P4-1 fixed though P2-18 refuted the same crash: localStorage is shared by the whole site origin.
+- Deploy workflow and GitHub settings findings (P4-4 to P4-7, P4-10, P4-11) are off-limits to the overhaul; left for Nick.
+
 ## Phase notes
 
 ### Phase 1 (done)
@@ -81,6 +87,13 @@ cut from `main` at 64e00c5.
 - Tools: `tools/coverage.mjs`, `tools/mutate.mjs` and `mutants.json`, indexed in `tools/README.md`.
   When phase 4 or 5 edits a line a mutant targets, update its `find` text (`tests/tools.spec.mjs` fails).
 
+### Phase 4 (done)
+- 11 findings: 3 fixed with regression tests (P4-1 saved theme `toString` blanked the app; P4-2/P4-3
+  `tools/mutate.mjs` could delete a folder holding the repo, or the repo itself in another case), 6 deploy
+  and repo-settings items deferred for Nick (P4-4 to P4-7, P4-10, P4-11), CSP deferred, 1 refuted. npm audit clean; no secrets in git history.
+- `mutate.mjs` now only empties a new, empty or marked (`.lt-mutate-work`) folder: an old `$env:TEMP\lt-mutants`
+  from phase 3 is refused, so use a fresh folder. 68 tests pass; mutant M8's find text updated.
+
 ## Deploy steps
 
 Fixes that only take effect after a deploy, a migration or a settings change:
@@ -89,3 +102,6 @@ Fixes that only take effect after a deploy, a migration or a settings change:
   push). Nick's OK is needed for that.
 - The phase 2 fixes (P2-1 to P2-13) are in `index.html`, so they go live only with that push.
 - Phase 3 changed only tests, tools and docs: nothing new to deploy.
+- P4-1 (saved-theme check in `loadPrefs`) is in `index.html`: live only with the push to `main`.
+- P4-4 to P4-7, P4-10 and P4-11 are changes to the deploy workflow, GitHub settings and the server's SFTP
+  login, for Nick to make (a protected `production` environment for `main` covers P4-4 and P4-10).

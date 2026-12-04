@@ -622,7 +622,8 @@ let inkOn = 0, inkOff = 0;   // length of ink drawn on / off the letter
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-    if (THEMES[p.theme]) activeThemeName = p.theme;
+    // Own keys only: storage is shared with the whole origin, and 'toString' is not a theme
+    if (Object.prototype.hasOwnProperty.call(THEMES, p.theme)) activeThemeName = p.theme;
     if (typeof p.upper === 'boolean')    isUppercase = p.upper;
     if (typeof p.lineMode === 'boolean') isLineMode  = p.lineMode;
     if (Number.isInteger(p.size) && p.size >= 0 && p.size < SIZE_STEPS.length) sizeStepIndex = p.size;

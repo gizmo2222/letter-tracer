@@ -2,6 +2,7 @@
 // mutation script never writes inside the repo.
 import { test, expect } from './fixtures.mjs';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -21,4 +22,46 @@ test('the mutation script refuses a work folder inside the repo', () => {
 
 test('the mutation script needs a work folder', () => {
   expect(node(['tools/mutate.mjs', '--dry-run']).status).toBe(2);
+});
+
+// P4-2: the script empties its work folder before each run, so it must only ever empty one it made
+test('the mutation script refuses a folder it did not create', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lt-not-mine-'));
+  fs.writeFileSync(path.join(dir, 'keep.txt'), 'precious');
+  try {
+    const r = node(['tools/mutate.mjs', '--work', dir, '--dry-run']);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('not a mutation work folder');
+    expect(fs.readFileSync(path.join(dir, 'keep.txt'), 'utf8')).toBe('precious');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the mutation script refuses a folder that holds the repo', () => {
+  const r = node(['tools/mutate.mjs', '--work', path.dirname(path.resolve('.')), '--dry-run']);
+  expect(r.status).toBe(2);
+  expect(r.stderr).toContain('outside the repo');
+});
+
+test('the mutation script refuses the drive or file-system root', () => {
+  const r = node(['tools/mutate.mjs', '--work', path.parse(path.resolve('.')).root, '--dry-run']);
+  expect(r.status).toBe(2);
+  expect(r.stderr).toContain('outside the repo');
+});
+
+test('the mutation script refuses the repo spelt in another case on Windows', () => {
+  test.skip(process.platform !== 'win32', 'paths are case-sensitive here');
+  const r = node(['tools/mutate.mjs', '--work', path.resolve('.').toUpperCase(), '--dry-run']);
+  expect(r.status).toBe(2);
+  expect(r.stderr).toContain('outside the repo');
+});
+
+test('the mutation script accepts an empty or missing folder and one it made before', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lt-mine-'));
+  try {
+    expect(node(['tools/mutate.mjs', '--work', dir, '--dry-run']).status).toBe(0);
+    expect(node(['tools/mutate.mjs', '--work', path.join(dir, 'new'), '--dry-run']).status).toBe(0);
+    fs.writeFileSync(path.join(dir, '.lt-mutate-work'), '');
+    fs.writeFileSync(path.join(dir, 'index.html'), 'old run');
+    expect(node(['tools/mutate.mjs', '--work', dir, '--dry-run']).status).toBe(0);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
