@@ -1,13 +1,6 @@
 // Regression tests for the phase 2 bug hunt (docs/overhaul-findings.md, P2-n).
-import { test, expect } from '@playwright/test';
-import { loadApp, strokePoints, densify, mouseStroke, traceLetter, state } from './helpers.mjs';
-
-// Letter space (0-100) to client CSS px
-const toClient = (page, pt) => page.evaluate(([lx, ly]) => {
-  const r = drawCanvas.getBoundingClientRect();
-  const p = fromLetterSpace([lx, ly]);
-  return [r.left + p.x, r.top + p.y];
-}, pt);
+import { test, expect } from './fixtures.mjs';
+import { loadApp, strokePoints, densify, mouseStroke, traceLetter, state, toClient } from './helpers.mjs';
 
 async function strokeInLetterSpace(page, from, to) {
   const a = await toClient(page, from), b = await toClient(page, to);

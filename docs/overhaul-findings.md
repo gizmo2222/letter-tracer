@@ -23,3 +23,10 @@
 | P2-18 | index.html:622 | Claimed: a saved theme named `toString` crashes `loadPrefs`. Only a hand edit of localStorage produces it. | refuted | |
 | P2-19 | index.html:887 | Claimed: a zero-height canvas makes `getImageData` throw. Needs a viewport under about 120 px or a hidden iframe. Found twice; merged. | refuted | |
 | P2-20 | index.html:1093 | Claimed: dragging off the canvas and back paints a jump line. It stays in the margin and does not change scoring. | refuted | |
+| P3-1 | tests/ | Coverage before phase 3: 93.1% of script lines; never called were the theme overlay, mode toggle, Clear, both letter arrows and the picker, plus the try-again reset timer. New `controls.spec.mjs` and `scoring.spec.mjs` bring it to 100% of lines (`npm run coverage`). | fixed | |
+| P3-2 | index.html:427 | Mutants M1-M4 (the tuning constants changed) survived: the tests read the constants from the page, so they follow any change. A test now pins the page to the README table. | fixed | |
+| P3-3 | index.html:701 | Mutant M20 (`totalStars % 5` for the star row) survived: no test showed exactly five stars, where the row would go blank. Test added. | fixed | |
+| P3-4 | index.html:996 | Mutant M42 (a stroke may also start at its second sample point) survived: no test started a stroke just out of reach of its first point. In-page test added. | fixed | |
+| P3-5 | index.html:995 | Mutants M47 and M48 (Blocks colours buckets off the letter; off-letter ink counts as on) survived: no test put Blocks ink far from the letter. Test added. | fixed | |
+| P3-6 | docs/DOC-MAP.md:53 | The `celebrate` row said it moves to the next letter; it does not (the child moves on). Description corrected. | fixed | |
+| P3-7 | playwright.config.mjs:9 | The default 30 s test timeout failed a two-trace test while the machine was at full CPU. Raised to 60 s; no test asserts on timing. | fixed | |

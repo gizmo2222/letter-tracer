@@ -29,6 +29,19 @@ Then run the suite (about 15 seconds; `npm run test:quiet` prints less):
 npm test
 ```
 
+Coverage (lines and functions of the script no test reaches; currently 100% of lines):
+
+```powershell
+npm run coverage
+```
+
+Mutation check (applies each mutant in `tools/mutants.json` to a scratch copy outside the repo and
+reruns the suite; about half an hour, see `tools/README.md`):
+
+```powershell
+node tools/mutate.mjs --work $env:TEMP\lt-mutants
+```
+
 For look and feel, still check by hand in the browser: both cases, both modes, a resize, and a reload
 (settings are kept in localStorage under `lettertracer:v1`).
 

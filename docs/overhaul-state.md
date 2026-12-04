@@ -9,7 +9,7 @@ cut from `main` at 64e00c5.
 |---|---|---|---|
 | 1 | Map | done | overhaul/phase-1 |
 | 2 | Bug hunt | done | overhaul/phase-2 |
-| 3 | Tests | todo | |
+| 3 | Tests | done | overhaul/phase-3 |
 | 4 | Security | todo | |
 | 5 | Clean-up | todo | |
 | 6 | UI | todo | |
@@ -35,9 +35,11 @@ cut from `main` at 64e00c5.
 - Test harness: Playwright (`package.json`, `playwright.config.mjs`, `tests/*.spec.mjs`), the one area
   being `index.html`. `npm test` runs it on a file:// URL; `npx playwright install chromium` the first
   time. Touch is synthetic (`new Touch` with `hasTouch: true`); a pixel-ratio change uses the CDP
-  command `Emulation.setDeviceMetricsOverride`. 19 tests, about 15 s.
-- Coverage: none today. Phase 3 can use Playwright's Chromium JS coverage (`page.coverage`) on the inline
-  script. Mutation: no tool fits an inline script; phase 3 mutates a scratch copy of `index.html` by script.
+  command `Emulation.setDeviceMetricsOverride`. 62 tests, about 15 s on an idle machine (a minute
+  under load; the per-test timeout is 60 s). `tests/fixtures.mjs` wraps `test`; new specs import from it.
+- Coverage: `npm run coverage` (`tools/coverage.mjs`, Chromium JS coverage of the inline script): 100% of
+  script lines since phase 3. Mutation: `node tools/mutate.mjs --work <dir outside the repo>` runs the 55
+  mutants in `tools/mutants.json` on a scratch copy; all 55 killed since phase 3 (about an hour under load).
 - Line endings: `.gitattributes` added (LF; CRLF for .ps1 and .cmd). Renormalising changed no files.
 - `.playwright-mcp/` is ignored.
 
@@ -53,6 +55,12 @@ cut from `main` at 64e00c5.
 - P2-6: the Blocks brush marks a bucket when the finger's circle touches it (not its centre), a middle
   ground so Blocks does not get much harder; phase 7 may tune it.
 - P2-9: lowercase `a` is now two strokes (bowl, then stem), like `d`.
+- Phase 3 done in this session, not by workers: one module (`index.html`), and the tests fit here.
+- Timer tests use Playwright's fake clock paused after load (`loadPaused`), since an installed clock
+  still runs in real time while the mouse traces.
+- The README table of tuning constants is now pinned by a test; changing a constant means updating
+  README.md too. Phase 7 tuning should expect that test to fail until it does.
+- Default test timeout raised to 60 s (P3-7) after a timeout under full CPU from other projects.
 
 ## Phase notes
 
@@ -67,6 +75,12 @@ cut from `main` at 64e00c5.
 - Deferred to phase 6 (P2-15, Lines guide width) and phase 7 (P2-14 `STROKE_DONE`, P2-16 fixed-px radius).
 - Phase 3 can build on `tests/helpers.mjs`; the in-page `startDraw`/`contDraw` loop is the fast way to trace many letters.
 
+### Phase 3 (done)
+- Coverage went from 93.1% to 100% of script lines; new specs: controls, scoring, tools (62 tests in all).
+- Mutation: 47 of 55 killed at first; the 8 survivors (P3-2 to P3-5) each got a test, now 55 of 55.
+- Tools: `tools/coverage.mjs`, `tools/mutate.mjs` and `mutants.json`, indexed in `tools/README.md`.
+  When phase 4 or 5 edits a line a mutant targets, update its `find` text (`tests/tools.spec.mjs` fails).
+
 ## Deploy steps
 
 Fixes that only take effect after a deploy, a migration or a settings change:
@@ -74,3 +88,4 @@ Fixes that only take effect after a deploy, a migration or a settings change:
 - Any change to `index.html` reaches the live site only when `main` is pushed (the workflow deploys on
   push). Nick's OK is needed for that.
 - The phase 2 fixes (P2-1 to P2-13) are in `index.html`, so they go live only with that push.
+- Phase 3 changed only tests, tools and docs: nothing new to deploy.

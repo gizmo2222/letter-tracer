@@ -6,6 +6,7 @@ export default defineConfig({
   testMatch: '**/*.spec.mjs',
   fullyParallel: true,
   retries: 0,
+  timeout: 60_000,   // mouse traces are slow when the machine is busy; 30 s timed out under load
   outputDir: './test-results',
   use: {
     browserName: 'chromium',

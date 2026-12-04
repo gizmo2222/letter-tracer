@@ -57,3 +57,21 @@ export const state = page => page.evaluate(() => ({
   totalStars, retrying: !!retryTimer, coverage: getCoverage(), accuracy: accuracy(),
   inkOn, inkOff, inkLog: inkLog.length, isLineMode, isUppercase, sizeStepIndex, letterIndex,
 }));
+
+// Letter space (0-100) to client CSS px
+export const toClient = (page, pt) => page.evaluate(([lx, ly]) => {
+  const r = drawCanvas.getBoundingClientRect();
+  const p = fromLetterSpace([lx, ly]);
+  return [r.left + p.x, r.top + p.y];
+}, pt);
+
+// A zigzag of ink in the top-left corner of the canvas, well off any letter
+export async function scribbleOffLetter(page, passes = 30) {
+  const r = await page.evaluate(() => { const b = drawCanvas.getBoundingClientRect(); return [b.left, b.top]; });
+  const pts = [];
+  for (let i = 0; i < passes; i++) pts.push([r[0] + 10 + (i % 2) * 120, r[1] + 10 + i * 2]);
+  await mouseStroke(page, densify(pts, 8));
+}
+
+// The saved settings, parsed
+export const saved = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), STORE_KEY);

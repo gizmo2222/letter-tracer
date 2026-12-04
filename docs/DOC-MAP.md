@@ -50,7 +50,7 @@ classic `<script>`, so every function below is a global. Check the ranges with
 | input | index.html | `onTouchStart` | 1139-1141 | Touch handlers (prevent scrolling) |
 | feedback | index.html | `updateProgress` | 1160-1165 | Progress bar and star count |
 | feedback | index.html | `showMessage` | 1170-1179 | Celebration or retry message overlay |
-| feedback | index.html | `celebrate` | 1186-1194 | Star, confetti, message, then the next letter |
+| feedback | index.html | `celebrate` | 1186-1194 | Star, confetti and a message; the letter stays (the child moves on) |
 | feedback | index.html | `tryAgain` | 1197-1204 | "Stay on the line" path: message, then a fresh letter |
 | feedback | index.html | `cancelRetry` | 1206-1211 | Cancels a pending retry timer |
 | feedback | index.html | `spawnConfetti` | 1191-1213 | Confetti DOM pieces |

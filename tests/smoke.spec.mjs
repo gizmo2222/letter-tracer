@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.mjs';
 import { loadApp, traceLetter, state, mouseStroke } from './helpers.mjs';
 
 test('loads with defaults and no console errors', async ({ page }) => {
