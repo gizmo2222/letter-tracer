@@ -15,6 +15,7 @@
       --green:   #00e676;
       --orange:  #ff9100;
       --purple:  #bb86fc;
+      --blue:    #40c4ff;
       --text:    #ffffff;
     }
 
@@ -53,13 +54,17 @@
       letter-spacing: 2px;
       margin-right: auto;
       white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn {
       background: var(--panel);
       border: 2px solid var(--accent);
-      color: #fff;
+      color: var(--text);
       border-radius: 10px;
+      min-height: 44px;
       padding: 7px 13px;
       font-size: 0.95rem;
       font-family: inherit;
@@ -70,6 +75,11 @@
       white-space: nowrap;
     }
     .btn:active { transform: scale(0.93); }
+    .btn:focus-visible, .arrow-btn:focus-visible, #letter-display:focus-visible,
+    .letter-pick-btn:focus-visible, .theme-swatch:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
 
     #case-btn {
       border-color: var(--orange);
@@ -85,9 +95,11 @@
     .arrow-btn {
       background: none;
       border: none;
-      color: #fff;
+      color: var(--text);
       font-size: 1.4rem;
       cursor: pointer;
+      min-width: 44px;
+      min-height: 44px;
       padding: 4px 6px;
       touch-action: manipulation;
       line-height: 1;
@@ -98,7 +110,10 @@
       font-size: 1.8rem;
       font-weight: 900;
       color: var(--gold);
-      min-width: 36px;
+      min-width: 44px;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 7px 4px;
       text-align: center;
       cursor: pointer;
       line-height: 1;
@@ -148,15 +163,15 @@
       font-size: 1.1rem;
       border-color: var(--purple);
       color: var(--purple);
-      min-width: 36px;
+      min-width: 44px;
     }
     .size-btn:disabled {
       opacity: 0.3;
       cursor: default;
     }
     #mode-btn {
-      border-color: #40c4ff;
-      color: #40c4ff;
+      border-color: var(--blue);
+      color: var(--blue);
       flex-shrink: 0;
     }
 
@@ -170,6 +185,19 @@
       height: 14px;
       overflow: hidden;
     }
+    /* Narrow screens: progress and stars on one row, the buttons below */
+    @media (max-width: 600px) {
+      #bottombar { flex-wrap: wrap; row-gap: 8px; }
+      #stars-display { order: -2; font-size: 1rem; }
+      #progress-wrap { order: -1; flex: 1 0 calc(100% - 110px); }
+      #clear-btn { margin-left: auto; }
+    }
+    /* Too narrow for the title: keep the letter and both arrows in view */
+    @media (max-width: 480px) {
+      #app-title { display: none; }
+      #nav { margin-left: auto; }
+    }
+
     #progress-bar {
       background: var(--green);
       height: 100%;
@@ -211,8 +239,9 @@
     .letter-pick-btn {
       background: var(--panel);
       border: 2px solid rgba(255,255,255,0.15);
-      color: #fff;
+      color: var(--text);
       border-radius: 8px;
+      min-height: 44px;
       padding: 10px 0;
       font-size: 1.1rem;
       font-weight: 900;
@@ -244,13 +273,15 @@
       font-size: clamp(2.5rem, 12vw, 5rem);
       font-weight: 900;
       color: var(--gold);
+      text-align: center;
+      padding: 0 12px;
       text-shadow: 0 0 30px var(--accent), 0 0 60px var(--accent);
       animation: celebPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
     }
 
     #celebration-msg.retry {
       color: var(--orange);
-      font-size: clamp(2rem, 9vw, 3.6rem);
+      font-size: clamp(1.7rem, 9vw, 3.6rem);
       text-shadow: 0 0 18px var(--bg), 0 0 36px var(--bg);
     }
 
@@ -342,6 +373,9 @@
       height: 68px;
       border-radius: 50%;
       border: 3px solid rgba(255,255,255,0.25);
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -360,6 +394,14 @@
       letter-spacing: 1px;
       color: #fff;
     }
+
+    /* Calmer for children (and adults) who turn motion down */
+    @media (prefers-reduced-motion: reduce) {
+      .start-pulse { animation: none; }
+      .confetti-piece { display: none; }
+      #celebration-msg { animation: none; }
+      .btn, .theme-swatch { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -371,7 +413,7 @@
   <button class="btn" id="theme-btn" onclick="openThemes()" style="padding:7px 10px" title="Color theme" aria-label="Color theme">🎨</button>
   <div id="nav">
     <button class="arrow-btn" onclick="prevLetter()" aria-label="Previous letter">◀</button>
-    <div id="letter-display" onclick="openGrid()" title="Pick a letter" role="button" tabindex="0" aria-label="Pick a letter">A</div>
+    <div id="letter-display" onclick="openGrid()" title="Pick a letter" role="button" tabindex="0" aria-label="Letter A: pick a letter">A</div>
     <button class="arrow-btn" onclick="nextLetter()" aria-label="Next letter">▶</button>
   </div>
 </div>
@@ -392,16 +434,16 @@
   </div>
   <button class="btn" id="mode-btn" onclick="toggleMode()" aria-label="Switch between line and block letters">Lines</button>
   <div id="progress-wrap">
-    <div id="progress-bg">
+    <div id="progress-bg" role="progressbar" aria-label="How much of the letter is done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div id="progress-bar"></div>
     </div>
   </div>
-  <button class="btn" onclick="clearDrawing()">Clear</button>
+  <button class="btn" id="clear-btn" onclick="clearDrawing()">Clear</button>
 </div>
 
 <!-- Letter grid overlay -->
-<div id="grid-overlay" onclick="if(event.target===this)closeGrid()">
-  <h2>PICK A LETTER</h2>
+<div id="grid-overlay" onclick="if(event.target===this)closeGrid()" role="dialog" aria-modal="true" aria-labelledby="grid-title">
+  <h2 id="grid-title">PICK A LETTER</h2>
   <div id="letter-grid"></div>
   <button class="btn" onclick="closeGrid()" style="margin-top:4px">Close</button>
 </div>
@@ -412,8 +454,8 @@
 </div>
 
 <!-- Theme overlay -->
-<div id="theme-overlay" onclick="if(event.target===this)closeThemes()">
-  <h2>COLOR THEME</h2>
+<div id="theme-overlay" onclick="if(event.target===this)closeThemes()" role="dialog" aria-modal="true" aria-labelledby="theme-title">
+  <h2 id="theme-title">COLOR THEME</h2>
   <div id="theme-options"></div>
   <button class="btn" onclick="closeThemes()">Done</button>
 </div>
@@ -500,16 +542,16 @@ const THEMES = {
   Night: {
     css: { '--bg': '#0d0d1f', '--panel': '#1a1a35', '--accent': '#ff2d78',
            '--gold': '#ffd600', '--green': '#00e676', '--orange': '#ff9100',
-           '--purple': '#bb86fc', '--text': '#ffffff' },
+           '--purple': '#bb86fc', '--blue': '#40c4ff', '--text': '#ffffff' },
     guide: 'rgba(255,214,0,0.85)',
     fill:  'rgba(255,255,255,0.09)',
     on:    '#00e676',
     off:   '#ff9100',
   },
   Paper: {
-    css: { '--bg': '#f0e8d0', '--panel': '#8b5e2a', '--accent': '#e8603c',
-           '--gold': '#c0392b', '--green': '#2e7d32', '--orange': '#e65100',
-           '--purple': '#6a1b9a', '--text': '#2c1a00' },
+    css: { '--bg': '#f0e8d0', '--panel': '#e8d9b0', '--accent': '#a3360a',
+           '--gold': '#9a1515', '--green': '#1b5e20', '--orange': '#a33000',
+           '--purple': '#5b1585', '--blue': '#0d4f9e', '--text': '#2c1a00' },
     guide: 'rgba(33,150,243,0.9)',
     fill:  'rgba(0,0,0,0.07)',
     on:    '#2e7d32',
@@ -518,7 +560,7 @@ const THEMES = {
   Chalk: {
     css: { '--bg': '#2e4034', '--panel': '#1e2d24', '--accent': '#7ec897',
            '--gold': '#ffe066', '--green': '#a5d6a7', '--orange': '#ff7eb3',
-           '--purple': '#ce93d8', '--text': '#f0fff4' },
+           '--purple': '#ce93d8', '--blue': '#40c4ff', '--text': '#f0fff4' },
     guide: 'rgba(255,255,245,0.88)',
     fill:  'rgba(255,255,245,0.08)',
     on:    '#ffe066',
@@ -527,7 +569,7 @@ const THEMES = {
   Candy: {
     css: { '--bg': '#1a0a2e', '--panel': '#2d1060', '--accent': '#ff5fa0',
            '--gold': '#ffee00', '--green': '#00e5ff', '--orange': '#ff9100',
-           '--purple': '#ea80fc', '--text': '#ffffff' },
+           '--purple': '#ea80fc', '--blue': '#40c4ff', '--text': '#ffffff' },
     guide: 'rgba(255,120,220,0.9)',
     fill:  'rgba(255,120,220,0.09)',
     on:    '#00e5ff',
@@ -547,6 +589,7 @@ function applyThemeVars(name) {
   themeColors = { guide: t.guide, fill: t.fill, on: t.on, off: t.off };
   document.querySelectorAll('.theme-swatch').forEach(s => {
     s.classList.toggle('selected', s.dataset.theme === name);
+    s.setAttribute('aria-pressed', String(s.dataset.theme === name));
   });
 }
 
@@ -562,11 +605,12 @@ function buildThemeOptions() {
   for (const [name, t] of Object.entries(THEMES)) {
     const opt = document.createElement('div');
     opt.className = 'theme-option';
-    const swatch = document.createElement('div');
+    const swatch = document.createElement('button');
+    swatch.type = 'button';
     swatch.className = 'theme-swatch' + (name === activeThemeName ? ' selected' : '');
     swatch.dataset.theme = name;
-    swatch.setAttribute('role', 'button');
     swatch.setAttribute('aria-label', `${name} theme`);
+    swatch.setAttribute('aria-pressed', String(name === activeThemeName));
     swatch.style.background   = t.css['--bg'];
     swatch.style.borderColor  = t.css['--accent'];
     swatch.innerHTML = `<span style="color:${t.guide};font-size:1.7rem;text-shadow:0 0 8px ${t.guide};line-height:1">A</span>`;
@@ -580,8 +624,28 @@ function buildThemeOptions() {
   }
 }
 
-function openThemes()  { buildThemeOptions(); document.getElementById('theme-overlay').classList.add('open'); }
-function closeThemes() { document.getElementById('theme-overlay').classList.remove('open'); }
+function openThemes() {
+  buildThemeOptions();
+  openOverlay('theme-overlay', '.theme-swatch.selected');
+}
+function closeThemes() { closeOverlay('theme-overlay'); }
+
+// Overlays: focus moves in on open and back to where it was on close; Escape closes
+let overlayReturnFocus = null;
+function openOverlay(id, focusSel) {
+  overlayReturnFocus = document.activeElement;
+  const ov = document.getElementById(id);
+  ov.classList.add('open');
+  const target = ov.querySelector(focusSel);
+  if (target) target.focus();
+}
+function closeOverlay(id) {
+  const ov = document.getElementById(id);
+  if (!ov.classList.contains('open')) return;
+  ov.classList.remove('open');
+  if (overlayReturnFocus && overlayReturnFocus.focus) overlayReturnFocus.focus();
+  overlayReturnFocus = null;
+}
 
 // ─── State ───────────────────────────────────────────────
 let letterIndex   = 0;
@@ -668,6 +732,9 @@ function init() {
   document.getElementById('letter-display').addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGrid(); }
   });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeGrid(); closeThemes(); }
+  });
 }
 
 // A move to a monitor with another pixel ratio may not fire 'resize'
@@ -694,7 +761,7 @@ function syncControls() {
 
   const modeBtn = document.getElementById('mode-btn');
   modeBtn.textContent       = isLineMode ? 'Lines' : 'Blocks';
-  modeBtn.style.color       = isLineMode ? '#40c4ff' : 'var(--green)';
+  modeBtn.style.color       = isLineMode ? 'var(--blue)' : 'var(--green)';
   modeBtn.style.borderColor = modeBtn.style.color;
 
   document.querySelector('.size-btn:first-child').disabled = sizeStepIndex === 0;
@@ -756,7 +823,9 @@ function fromLetterSpace([lx, ly]) {
 // Rebuilds the guide and coverage from scratch. With keepInk, the child's
 // logged ink is replayed on top (recomputing progress); otherwise it starts over.
 function renderLetter(keepInk = false) {
-  document.getElementById('letter-display').textContent = getLetter();
+  const display = document.getElementById('letter-display');
+  display.textContent = getLetter();
+  display.setAttribute('aria-label', `Letter ${getLetter()}: pick a letter`);
   if (!keepInk) {
     inkLog = [];
     celebrated = false;
@@ -832,7 +901,8 @@ function buildStrokes() {
 function drawLineGuide() {
   const W = guideCanvas.width, H = guideCanvas.height;
   const { ox, oy, scale } = letterTransform();
-  const lw = Math.max(4 * dpr, scale * 0.055);
+  // About half the ink's width, never under 4 CSS px (thin dashes are hard for a child to see)
+  const lw = Math.max(4 * dpr, Math.min(scale * 3, STROKE_CSS * dpr * 0.7));
   const matrix = new DOMMatrix([scale, 0, 0, scale, ox, oy]);
 
   guideCtx.clearRect(0, 0, W, H);
@@ -1155,7 +1225,9 @@ function onTouchEnd(e) {
 // ─── Progress & celebration ───────────────────────────────
 function updateProgress(mayCelebrate = true) {
   const frac = isLineMode ? getCoverage() : getCoverage() / COVER_THRESHOLD;
-  document.getElementById('progress-bar').style.width = Math.min(frac * 100, 100) + '%';
+  const pct = Math.min(frac * 100, 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-bg').setAttribute('aria-valuenow', String(Math.round(pct)));
   if (!mayCelebrate || replaying || celebrated || retryTimer) return;
   if (isComplete() && accuracy() >= ACCURACY_MIN) celebrate();
 }
@@ -1299,16 +1371,15 @@ function buildLetterGrid() {
 }
 
 function openGrid() {
-  document.getElementById('grid-overlay').classList.add('open');
   document.querySelectorAll('.letter-pick-btn').forEach((btn, i) => {
     btn.textContent = isUppercase ? ALPHABET[i] : ALPHABET[i].toLowerCase();
     btn.classList.toggle('active', i === letterIndex);
+    btn.setAttribute('aria-pressed', String(i === letterIndex));
   });
+  openOverlay('grid-overlay', '.letter-pick-btn.active');
 }
 
-function closeGrid() {
-  document.getElementById('grid-overlay').classList.remove('open');
-}
+function closeGrid() { closeOverlay('grid-overlay'); }
 
 // ─── Start ────────────────────────────────────────────────
 init();

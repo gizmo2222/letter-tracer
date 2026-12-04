@@ -12,7 +12,7 @@ cut from `main` at 64e00c5.
 | 3 | Tests | done | overhaul/phase-3 |
 | 4 | Security | done | overhaul/phase-4 |
 | 5 | Clean-up | done | overhaul/phase-5 |
-| 6 | UI | todo | |
+| 6 | UI | done | overhaul/phase-6 |
 | 7 | Simulation or game balance | todo | |
 | 8 | Research | skipped (not run by the overhaul; `/research` does it when Nick asks) | |
 | 9 | Wrap-up | todo | |
@@ -74,6 +74,12 @@ cut from `main` at 64e00c5.
   with two tests though it is test work, since a clean-up phase must leave the mutation run honest.
 - The Environment section's test count (62) is stale; now 70. Left for phase 9's refresh.
 
+- Phase 6 done in this session: one file of app code. Screens shot with the new `tools/screens.mjs` (5 sizes, 13 states).
+- Paper palette changed (lighter bar, darker accents) to reach 4.5:1; bar button text now follows `--text`.
+  The Lines guide is now 70% of the ink width (P2-15); phase 7 should play with it at that width.
+- `user-scalable=no` kept on purpose (P6-11): pinch zoom while tracing would move the letter under the child.
+- Tool tests go in `tests/tools.spec.mjs`: `mutate.mjs` leaves that file out of its scratch copy. Test count now 84.
+
 ## Phase notes
 
 ### Phase 1 (done)
@@ -106,6 +112,11 @@ cut from `main` at 64e00c5.
 - Mutation: M46 and M49 had survived since phase 3; two new tests kill them. 70 tests, 100% lines; the 8 mutants on changed lines rerun and killed (not the full 55).
 - Phase 6: P5-12 (`#40c4ff` hard-coded in `syncControls`) is yours. Mutant find texts now use `canvasPos`, `solidAt`, `ALPHABET.length`.
 
+### Phase 6 (done)
+- 12 findings: 9 fixed (phone top and bottom bars, Paper contrast, Lines guide width P2-15, theme colour P5-12, retry text, 44 px targets, keyboard and screen-reader overlays, reduced motion), 3 declined.
+- New `tests/ui.spec.mjs` (13 tests, each seen failing on phase 5 code but the three already-passing themes) and a screens test: 84 tests, 100% lines; the 8 mutants on changed lines killed (M18 find text updated).
+- Phase 7: Blocks redraw is ~65 ms at 3x density (P6-10), fine per letter. `node tools/screens.mjs --out <folder>` reshoots every screen.
+
 ## Deploy steps
 
 Fixes that only take effect after a deploy, a migration or a settings change:
@@ -118,3 +129,4 @@ Fixes that only take effect after a deploy, a migration or a settings change:
 - P4-4 to P4-7, P4-10 and P4-11 are changes to the deploy workflow, GitHub settings and the server's SFTP
   login, for Nick to make (a protected `production` environment for `main` covers P4-4 and P4-10).
 - Phase 5's clean-up is in `index.html` and should behave the same; live only with the push to `main`.
+- Phase 6's UI fixes (P6-1 to P6-9) are in `index.html`: live only with the push to `main`.

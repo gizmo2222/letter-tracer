@@ -1,5 +1,5 @@
-// The test tools in tools/ (no browser): the mutant list still fits index.html, and the
-// mutation script never writes inside the repo.
+// The test tools in tools/: the mutant list still fits index.html, the mutation script never
+// writes inside the repo, and the screenshot script writes what it says.
 import { test, expect } from './fixtures.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -64,4 +64,16 @@ test('the mutation script accepts an empty or missing folder and one it made bef
     fs.writeFileSync(path.join(dir, 'index.html'), 'old run');
     expect(node(['tools/mutate.mjs', '--work', dir, '--dry-run']).status).toBe(0);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the screenshot script writes one PNG per viewport and state, and rejects a bad state', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'lt-screens-'));
+  const ok = node(['tools/screens.mjs', '--out', out, '--only', 'desktop', '--states', 'main,grid']);
+  expect(ok.stderr).toBe('');
+  expect(ok.status).toBe(0);
+  expect(fs.readdirSync(out).sort()).toEqual(['desktop-grid.png', 'desktop-main.png']);
+  const bad = node(['tools/screens.mjs', '--out', out, '--states', 'nope']);
+  expect(bad.status).toBe(1);
+  expect(bad.stderr).toContain('unknown state');
+  fs.rmSync(out, { recursive: true, force: true });
 });
