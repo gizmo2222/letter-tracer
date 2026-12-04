@@ -498,7 +498,6 @@ const PATHS_LC = {
 // ─── Themes ───────────────────────────────────────────────
 const THEMES = {
   Night: {
-    label: 'Night',
     css: { '--bg': '#0d0d1f', '--panel': '#1a1a35', '--accent': '#ff2d78',
            '--gold': '#ffd600', '--green': '#00e676', '--orange': '#ff9100',
            '--purple': '#bb86fc', '--text': '#ffffff' },
@@ -508,7 +507,6 @@ const THEMES = {
     off:   '#ff9100',
   },
   Paper: {
-    label: 'Paper',
     css: { '--bg': '#f0e8d0', '--panel': '#8b5e2a', '--accent': '#e8603c',
            '--gold': '#c0392b', '--green': '#2e7d32', '--orange': '#e65100',
            '--purple': '#6a1b9a', '--text': '#2c1a00' },
@@ -518,7 +516,6 @@ const THEMES = {
     off:   '#c62828',
   },
   Chalk: {
-    label: 'Chalk',
     css: { '--bg': '#2e4034', '--panel': '#1e2d24', '--accent': '#7ec897',
            '--gold': '#ffe066', '--green': '#a5d6a7', '--orange': '#ff7eb3',
            '--purple': '#ce93d8', '--text': '#f0fff4' },
@@ -528,7 +525,6 @@ const THEMES = {
     off:   '#ff7eb3',
   },
   Candy: {
-    label: 'Candy',
     css: { '--bg': '#1a0a2e', '--panel': '#2d1060', '--accent': '#ff5fa0',
            '--gold': '#ffee00', '--green': '#00e5ff', '--orange': '#ff9100',
            '--purple': '#ea80fc', '--text': '#ffffff' },
@@ -540,7 +536,7 @@ const THEMES = {
 };
 
 let activeThemeName = 'Night';
-let themeColors = { ...THEMES.Night };
+let themeColors = null;   // { guide, fill, on, off }, set by applyThemeVars
 
 // Sets the theme's colours without re-rendering (used at start-up)
 function applyThemeVars(name) {
@@ -570,14 +566,14 @@ function buildThemeOptions() {
     swatch.className = 'theme-swatch' + (name === activeThemeName ? ' selected' : '');
     swatch.dataset.theme = name;
     swatch.setAttribute('role', 'button');
-    swatch.setAttribute('aria-label', `${t.label} theme`);
+    swatch.setAttribute('aria-label', `${name} theme`);
     swatch.style.background   = t.css['--bg'];
     swatch.style.borderColor  = t.css['--accent'];
     swatch.innerHTML = `<span style="color:${t.guide};font-size:1.7rem;text-shadow:0 0 8px ${t.guide};line-height:1">A</span>`;
     swatch.addEventListener('click', () => { applyTheme(name); closeThemes(); });
     const label = document.createElement('div');
     label.className = 'theme-label';
-    label.textContent = t.label;
+    label.textContent = name;
     opt.appendChild(swatch);
     opt.appendChild(label);
     wrap.appendChild(opt);
@@ -628,7 +624,7 @@ function loadPrefs() {
     if (typeof p.lineMode === 'boolean') isLineMode  = p.lineMode;
     if (Number.isInteger(p.size) && p.size >= 0 && p.size < SIZE_STEPS.length) sizeStepIndex = p.size;
     if (Number.isInteger(p.stars) && p.stars >= 0) totalStars = p.stars;
-    if (Number.isInteger(p.letter) && p.letter >= 0 && p.letter < 26) letterIndex = p.letter;
+    if (Number.isInteger(p.letter) && p.letter >= 0 && p.letter < ALPHABET.length) letterIndex = p.letter;
   } catch { /* private mode or blocked storage: use defaults */ }
 }
 
@@ -662,11 +658,11 @@ function init() {
   drawCanvas.addEventListener('touchmove',  onTouchMove,  { passive: false });
   drawCanvas.addEventListener('touchend',   onTouchEnd,   { passive: false });
   drawCanvas.addEventListener('touchcancel', onTouchEnd,  { passive: false });
-  drawCanvas.addEventListener('mousedown',  e => { if (e.button === 0) startDraw(mousePos(e)); });
+  drawCanvas.addEventListener('mousedown',  e => { if (e.button === 0) startDraw(canvasPos(e)); });
   drawCanvas.addEventListener('mousemove',  e => {
     if (!isDrawing || touchId !== null) return;
     if ((e.buttons & 1) === 0) { endDraw(); return; }   // the button came up outside the window
-    contDraw(mousePos(e));
+    contDraw(canvasPos(e));
   });
   window.addEventListener('mouseup', endDraw);
   document.getElementById('letter-display').addEventListener('keydown', e => {
@@ -678,6 +674,11 @@ function init() {
 function watchPixelRatio() {
   matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`)
     .addEventListener('change', () => { resize(); watchPixelRatio(); }, { once: true });
+}
+
+// A random item of the list
+function pickRandom(list) {
+  return list[Math.floor(Math.random() * list.length)];
 }
 
 function debounce(fn, ms) {
@@ -896,7 +897,7 @@ function buildPixelMap() {
   const tx = (W - m.width) / 2;
   const ty = (H - (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)) / 2
              + m.actualBoundingBoxAscent;
-  blockGeom = { fontStr, fontSize, tx, ty, m };
+  blockGeom = { fontStr, fontSize, tx, ty, m };   // m: the tests read the letter's box
 
   const off = document.createElement('canvas');
   off.width = W; off.height = H;
@@ -912,13 +913,17 @@ function buildPixelMap() {
   const step = Math.max(1, Math.round(dpr * 1.5));
   for (let py = 0; py < H; py += step)
     for (let px = 0; px < W; px += step)
-      if (pixelData.data[(py * W + px) * 4 + 3] > 60)
-        letterBuckets.add(toBucket(px, py));
+      if (solidAt(px, py)) letterBuckets.add(toBucket(px, py));
+}
+
+// Whether the solid letter covers this canvas pixel (the map's alpha channel)
+function solidAt(x, y) {
+  return pixelData.data[(y * mapWidth + x) * 4 + 3] > 60;
 }
 
 function drawBlockGuide() {
   const W = guideCanvas.width, H = guideCanvas.height;
-  const { fontStr, fontSize, tx, ty, m } = blockGeom;
+  const { fontStr, fontSize, tx, ty } = blockGeom;
 
   guideCtx.clearRect(0, 0, W, H);
 
@@ -927,11 +932,6 @@ function drawBlockGuide() {
   guideCtx.textBaseline = 'alphabetic';
   guideCtx.fillStyle    = themeColors.fill;
   guideCtx.fillText(getLetter(), tx, ty);
-  guideCtx.restore();
-
-  guideCtx.save();
-  guideCtx.font         = fontStr;
-  guideCtx.textBaseline = 'alphabetic';
   guideCtx.strokeStyle  = themeColors.guide;
   guideCtx.lineWidth    = Math.max(3, fontSize * 0.022);
   guideCtx.lineCap      = 'round';
@@ -949,18 +949,17 @@ function drawBlockGuide() {
 // Where the Blocks start dot goes: just inside the top of the letter, in the
 // middle of its leftmost run of pixels there (canvas px)
 function blockStartPoint() {
-  const W = mapWidth, H = mapHeight, a = pixelData.data;
-  const solid = (x, y) => a[(y * W + x) * 4 + 3] > 60;
+  const W = mapWidth, H = mapHeight;
   let top = -1;
   for (let y = 0; y < H && top < 0; y++)
-    for (let x = 0; x < W; x++) if (solid(x, y)) { top = y; break; }
+    for (let x = 0; x < W; x++) if (solidAt(x, y)) { top = y; break; }
   if (top < 0) return [W / 2, H / 2];
   const y = Math.min(H - 1, top + Math.round(blockGeom.fontSize * 0.04));
   let x0 = 0;
-  while (x0 < W && !solid(x0, y)) x0++;
+  while (x0 < W && !solidAt(x0, y)) x0++;
   if (x0 >= W) return [W / 2, top];
   let x1 = x0;
-  while (x1 + 1 < W && solid(x1 + 1, y)) x1++;
+  while (x1 + 1 < W && solidAt(x1 + 1, y)) x1++;
   return [(x0 + x1) / 2, y];
 }
 
@@ -1032,10 +1031,10 @@ function markCoverageBlock(cssX, cssY) {
   const step = Math.max(2, Math.round(r / 7));
   for (let dy = -r; dy <= r; dy += step)
     for (let dx = -r; dx <= r; dx += step) {
-      if (dx * dx + dy * dy > r * r || !pixelData) continue;
+      if (dx * dx + dy * dy > r * r) continue;
       const tx = Math.round(px + dx), ty = Math.round(py + dy);
       if (tx < 0 || ty < 0 || tx >= mapWidth || ty >= mapHeight) continue;
-      if (pixelData.data[(ty * mapWidth + tx) * 4 + 3] > 60) return true;
+      if (solidAt(tx, ty)) return true;
     }
   return false;
 }
@@ -1065,9 +1064,10 @@ function accuracy() {
 }
 
 // ─── Drawing ──────────────────────────────────────────────
-function mousePos(e) {
+// A mouse event or a Touch to canvas CSS px
+function canvasPos(p) {
   const r = drawCanvas.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
+  return { x: p.clientX - r.left, y: p.clientY - r.top };
 }
 
 // The finger that is drawing; other fingers and a resting palm are ignored
@@ -1076,11 +1076,6 @@ let touchId = null;
 function findTouch(list) {
   for (const t of list) if (t.identifier === touchId) return t;
   return null;
-}
-
-function touchPos(t) {
-  const r = drawCanvas.getBoundingClientRect();
-  return { x: t.clientX - r.left, y: t.clientY - r.top };
 }
 
 function startDraw(pos) {
@@ -1142,13 +1137,13 @@ function onTouchStart(e) {
   if (touchId !== null) return;
   const t = e.changedTouches[0];
   touchId = t.identifier;
-  startDraw(touchPos(t));
+  startDraw(canvasPos(t));
   if (!isDrawing) touchId = null;
 }
 function onTouchMove(e) {
   e.preventDefault();
   const t = findTouch(e.changedTouches);
-  if (isDrawing && t) contDraw(touchPos(t));
+  if (isDrawing && t) contDraw(canvasPos(t));
 }
 function onTouchEnd(e) {
   e.preventDefault();
@@ -1190,13 +1185,13 @@ function celebrate() {
   savePrefs();
   syncControls();
   spawnConfetti();
-  showMessage(CELEB_MESSAGES[Math.floor(Math.random() * CELEB_MESSAGES.length)], false);
+  showMessage(pickRandom(CELEB_MESSAGES), false);
   messageTimer = setTimeout(hideMessage, 1800);
 }
 
 // Gentle "try again": no star, then a clean letter to retrace
 function tryAgain() {
-  showMessage(RETRY_MESSAGES[Math.floor(Math.random() * RETRY_MESSAGES.length)], true);
+  showMessage(pickRandom(RETRY_MESSAGES), true);
   retryTimer = setTimeout(() => {
     retryTimer = null;
     hideMessage();
@@ -1224,8 +1219,8 @@ function spawnConfetti() {
     el.style.cssText = `
       left:${8 + Math.random() * 84}%;
       width:${size}px; height:${size}px;
-      background:${colors[Math.floor(Math.random() * colors.length)]};
-      border-radius:${shapes[Math.floor(Math.random() * shapes.length)]};
+      background:${pickRandom(colors)};
+      border-radius:${pickRandom(shapes)};
       animation-delay:${(Math.random() * 0.35).toFixed(2)}s;
       animation-duration:${(0.75 + Math.random() * 0.75).toFixed(2)}s;
       transform:rotate(${Math.floor(Math.random() * 360)}deg);
@@ -1267,8 +1262,8 @@ function toggleMode() {
 
 function clearDrawing() { renderLetter(); }
 
-function prevLetter() { letterIndex = (letterIndex - 1 + 26) % 26; savePrefs(); renderLetter(); }
-function nextLetter() { letterIndex = (letterIndex + 1) % 26;      savePrefs(); renderLetter(); }
+function prevLetter() { letterIndex = (letterIndex - 1 + ALPHABET.length) % ALPHABET.length; savePrefs(); renderLetter(); }
+function nextLetter() { letterIndex = (letterIndex + 1) % ALPHABET.length; savePrefs(); renderLetter(); }
 
 function adjustSize(delta) {
   sizeStepIndex = Math.max(0, Math.min(SIZE_STEPS.length - 1, sizeStepIndex + delta));

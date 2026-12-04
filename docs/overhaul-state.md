@@ -11,7 +11,7 @@ cut from `main` at 64e00c5.
 | 2 | Bug hunt | done | overhaul/phase-2 |
 | 3 | Tests | done | overhaul/phase-3 |
 | 4 | Security | done | overhaul/phase-4 |
-| 5 | Clean-up | todo | |
+| 5 | Clean-up | done | overhaul/phase-5 |
 | 6 | UI | todo | |
 | 7 | Simulation or game balance | todo | |
 | 8 | Research | skipped (not run by the overhaul; `/research` does it when Nick asks) | |
@@ -68,6 +68,12 @@ cut from `main` at 64e00c5.
 - P4-1 fixed though P2-18 refuted the same crash: localStorage is shared by the whole site origin.
 - Deploy workflow and GitHub settings findings (P4-4 to P4-7, P4-10, P4-11) are off-limits to the overhaul; left for Nick.
 
+- Phase 5 done in this session: one file of app code, small edits. `blockGeom.m` kept (two tests read the
+  letter's box from it) though `drawBlockGuide` no longer uses it.
+- M46 and M49 (P5-9, P5-10) survived on the phase 4 base too, so phase 3's 55/55 was not right; fixed here
+  with two tests though it is test work, since a clean-up phase must leave the mutation run honest.
+- The Environment section's test count (62) is stale; now 70. Left for phase 9's refresh.
+
 ## Phase notes
 
 ### Phase 1 (done)
@@ -94,6 +100,12 @@ cut from `main` at 64e00c5.
 - `mutate.mjs` now only empties a new, empty or marked (`.lt-mutate-work`) folder: an old `$env:TEMP\lt-mutants`
   from phase 3 is refused, so use a fresh folder. 68 tests pass; mutant M8's find text updated.
 
+### Phase 5 (done)
+- 13 findings: 10 fixed (duplicate helpers merged into `solidAt`, `canvasPos`, `pickRandom`; dead theme
+  labels and initial copy; literal 26; Playwright floor), 1 declined, 2 deferred (P5-12 to phase 6, P5-13).
+- Mutation: M46 and M49 had survived since phase 3; two new tests kill them. 70 tests, 100% lines; the 8 mutants on changed lines rerun and killed (not the full 55).
+- Phase 6: P5-12 (`#40c4ff` hard-coded in `syncControls`) is yours. Mutant find texts now use `canvasPos`, `solidAt`, `ALPHABET.length`.
+
 ## Deploy steps
 
 Fixes that only take effect after a deploy, a migration or a settings change:
@@ -105,3 +117,4 @@ Fixes that only take effect after a deploy, a migration or a settings change:
 - P4-1 (saved-theme check in `loadPrefs`) is in `index.html`: live only with the push to `main`.
 - P4-4 to P4-7, P4-10 and P4-11 are changes to the deploy workflow, GitHub settings and the server's SFTP
   login, for Nick to make (a protected `production` environment for `main` covers P4-4 and P4-10).
+- Phase 5's clean-up is in `index.html` and should behave the same; live only with the push to `main`.

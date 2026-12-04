@@ -262,6 +262,42 @@ test.describe('thresholds', () => {
     expect(s.inkOff).toBeGreaterThan(0);
   });
 
+  test('the Blocks brush colours the buckets its circle touches, not the square around it', async ({ page }) => {
+    await loadApp(page, { lineMode: false });
+    const r = await page.evaluate(() => {
+      for (let b = 0; b < GRID_SIZE * GRID_SIZE; b++) letterBuckets.add(b);   // every bucket counts
+      coveredBuckets.clear();
+      const cx = drawCanvas.width / dpr / 2, cy = drawCanvas.height / dpr / 2;
+      markCoverageBlock(cx, cy);
+      const px = cx * dpr, py = cy * dpr, rad = DETECT_RADIUS * dpr;
+      const cW = mapWidth / GRID_SIZE, cH = mapHeight / GRID_SIZE;
+      const far = [...coveredBuckets].filter(b => {
+        const bx = b % GRID_SIZE, by = Math.floor(b / GRID_SIZE);
+        const nx = Math.max(bx * cW, Math.min(px, (bx + 1) * cW));
+        const ny = Math.max(by * cH, Math.min(py, (by + 1) * cH));
+        return Math.hypot(nx - px, ny - py) > rad;
+      });
+      const square = (2 * Math.ceil(rad / cW) + 1) * (2 * Math.ceil(rad / cH) + 1);
+      return { far, covered: coveredBuckets.size, square };
+    });
+    expect(r.far).toEqual([]);
+    expect(r.covered).toBeGreaterThan(0);
+    expect(r.covered).toBeLessThan(r.square);
+  });
+
+  test('the Blocks start dot sits a little below the very top of the letter', async ({ page }) => {
+    await loadApp(page, { lineMode: false });
+    const r = await page.evaluate(() => {
+      let top = -1;
+      for (let y = 0; y < mapHeight && top < 0; y++)
+        for (let x = 0; x < mapWidth; x++) if (solidAt(x, y)) { top = y; break; }
+      const [, y] = blockStartPoint();
+      return { top, y, inset: blockGeom.fontSize * 0.02 };
+    });
+    expect(r.top).toBeGreaterThanOrEqual(0);
+    expect(r.y).toBeGreaterThanOrEqual(r.top + r.inset);
+  });
+
   test('letter space and canvas px round-trip', async ({ page }) => {
     await loadApp(page);
     const r = await page.evaluate(() => {
