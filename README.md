@@ -50,6 +50,16 @@ The constants at the top of the script:
 
 Each letter is an SVG path in a 0–100 square (`PATHS_UC`, `PATHS_LC`). Each `M` starts a new stroke, and the strokes are traced in the order and direction they're written, so **the path data is the stroke order**. To change how a letter is taught, reorder its sub-paths or reverse a stroke's points.
 
+## Content-Security-Policy
+
+`index.html` carries a CSP meta tag that allows only its one inline script, named by SHA-256 hash, and forbids inline event handlers (buttons are wired with `addEventListener` in `init`). Any edit to the script changes the hash, and the browser then blocks the whole script. After editing the script, update the hash:
+
+```powershell
+node tools/csp-hash.mjs --fix
+```
+
+Without `--fix` it only checks and exits 1 on a mismatch (a test does the same).
+
 ## Deploy
 
 `.github/workflows/deploy.yml` uploads `index.html` to `metacrystal.com/letter-tracer.html` over SFTP on every push to `main`, or from **Run workflow** on the Actions tab (from `main` only). The upload waits for a `test` job that runs `npm test`, so a failing suite stops the deploy. It uses the `SFTP_USER` and `SFTP_PASSWORD` repo secrets, and the server's SSH host keys are pinned in `.github/known_hosts` (refresh with `ssh-keyscan metacrystal.com` if the host ever changes them).

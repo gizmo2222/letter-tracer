@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { withCspHash } from './csp-hash.mjs';
 
 const args = process.argv.slice(2);
 const opt = name => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
@@ -65,7 +66,8 @@ if (base.status !== 0) {
 
 const results = [];
 for (const m of mutants) {
-  fs.writeFileSync(path.join(work, 'index.html'), html.replace(m.find, () => m.replace));
+  // The mutant changes the script, so the CSP hash is recomputed or the browser would block it
+  fs.writeFileSync(path.join(work, 'index.html'), withCspHash(html.replace(m.find, () => m.replace)));
   const t0 = Date.now(), r = run();
   const killer = (r.stdout.match(/\d+\) (tests[\\/][^\n]+?) ›(.+)/) || [])[0];
   const status = r.status === 0 ? 'survived' : 'killed';
