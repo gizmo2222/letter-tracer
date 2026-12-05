@@ -217,6 +217,19 @@ test.describe('thresholds', () => {
     expect(r.cov).toBeGreaterThanOrEqual(0.8);
   });
 
+  test('Blocks coverage exactly equal to the cover threshold completes the letter', async ({ page }) => {
+    await loadApp(page, { lineMode: false });
+    const r = await page.evaluate(() => {
+      // 8 of 10 buckets is exactly 0.8 as a double, so only >= (not >) counts it as done
+      const keys = [...letterBuckets].slice(0, 10);
+      letterBuckets = new Set(keys);
+      coveredBuckets = new Set(keys.slice(0, 8));
+      return { cov: getCoverage(), done: isComplete() };
+    });
+    expect(r.cov).toBe(0.8);
+    expect(r.done).toBe(true);
+  });
+
   test('Lines coverage counts finished strokes whole and the current one to its frontier', async ({ page }) => {
     await loadApp(page);
     const r = await page.evaluate(() => {

@@ -82,6 +82,21 @@ test.describe('large screen', () => {
 
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+  test('ink is logged in letter space, so a redraw puts it back under the finger', async ({ page }) => {
+    await loadApp(page);
+    const [s0] = await strokePoints(page);
+    const pts = densify(s0).slice(0, 10);
+    await mouseStroke(page, pts);
+    const r = await page.evaluate(() => {
+      const b = drawCanvas.getBoundingClientRect();
+      const log = inkLog[inkLog.length - 1];
+      const p = fromLetterSpace(log[log.length - 1]);
+      return [b.left + p.x, b.top + p.y];
+    });
+    const [ex, ey] = pts[pts.length - 1];
+    expect(Math.hypot(r[0] - ex, r[1] - ey)).toBeLessThan(1);
+  });
+
   test('P2-6: one Blocks tap on I does not colour the whole letter', async ({ page }) => {
     await loadApp(page, { lineMode: false, letter: 8 });
     const c = await page.evaluate(() => {
