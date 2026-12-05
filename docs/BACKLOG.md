@@ -12,7 +12,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 |---|---|---|---|---|---|
 | B1 | Tests that kill the two surviving mutants, M25 (coverage `'=` vs `'`) and M38 (the `dpr` factor in screen-to-letter), and record the 60/62 result in the state file | land mutation run | S | 3 | done |
 | B2 | Check the live site by hand on a phone and a tablet: both cases, both modes, a resize, a reload | summary #2 | S | 3 | needs-decision |
-| B3 | Protect `main` (require the `test` check) and make `main` the default branch instead of `master` | P4-11, summary #5 | S | 3 | todo |
+| B3 | Protect `main` (require the `test` check) and make `main` the default branch instead of `master` | P4-11, summary #5 | S | 3 | done |
 | B4 | Move the SFTP secrets into a protected `production` environment limited to `main`; add `environment: production` to the `deploy` job | P4-10, summary #4 | S | 3 | needs-decision |
 | B5 | Bump `actions/setup-node` from v4 (Node 20, deprecated) to a release on Node 24 and re-pin its SHA | state Deferred | S | 2 | done |
 | B6 | Watch a child play a few letters in each mode; tune `DETECT_SHARE` or `STROKE_CSS` if Lines `H` or Blocks `i j l` frustrate, then rerun the balance check | P7-11, summary #3 | S | 2 | needs-decision |
@@ -38,16 +38,14 @@ No row is L, so nothing needs splitting.
 - **B5** (2026-12-05): `deploy.yml` pins `actions/setup-node` v7.2.0 (`8fccf15`, runs on `node24`) in
   place of v4. A tools test checks every `uses:` names its tag and setup-node is v5 or later; 99 tests.
   Takes effect on the next push to `main`; check that run's log for the Node 20 warning gone.
+- **B3** (2026-12-05): with Nick's go-ahead, `gh api` made `main` the default branch and protected it:
+  the `test` check is required, force pushes and deletion are off, `enforce_admins` is off so Nick (admin)
+  can still push directly. `master` is left as it was.
 
 ## Notes for the next batch (2026-12-05)
 
-- **Not pushed.** The auto-mode classifier blocked `git push origin main` (it deploys) and the `gh api`
-  settings call, so B1, B5 and this note are merged on local `main` only. Nick runs `git push origin main`,
-  then watches the deploy with `gh run watch`; or he adds a permission rule so sessions can push.
-- **B3** is still todo, blocked the same way. The commands: `gh api -X PATCH repos/gizmo2222/letter-tracer
-  -f default_branch=main`, then `PUT repos/gizmo2222/letter-tracer/branches/main/protection` with
-  `required_status_checks: {strict: false, contexts: [test]}`, `enforce_admins: false` (so Nick can still push
-  directly), `required_pull_request_reviews: null`, `restrictions: null`.
+- B1, B5 and B3 were pushed; run 47494972053 passed test and deploy (no Node 20 warning), and the live page
+  matches `main`'s `index.html`.
 - **B7** is still todo. This batch changed `Test-DocMap.ps1` (first line must declare the symbol unless the
   file never declares it; `-Fix` stretches a moved range to the end of the declared block, never shrinks it)
   and added section 9 to `Test-TestDocMap.ps1`, uncommitted. Another session edited the same two files at
@@ -58,5 +56,5 @@ No row is L, so nothing needs splitting.
 
 - The orchestrator pushed `main` at fa2a8b0 (B1 and B5), which deploys once CI passes. The batch session
   could not push: auto mode's classifier blocked its `git push` and the B3 `gh api` call.
-- Next: run `/backlog` in a new session. B3 needs the `gh api` call run where auto mode allows it, or by Nick;
+- Next: run `/backlog` in a new session. B3 is done (Nick said to allow pushes and the settings call);
   B7 waits until no other session is editing `Test-DocMap.ps1`.

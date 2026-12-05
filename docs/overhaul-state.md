@@ -194,7 +194,7 @@ Left by Nick's choice at phase 10; pick up with `/backlog`. Rows are in `docs/ov
   `addEventListener` (P5-13) or `'unsafe-inline'`, then a check that the live host serves it unchanged.
 - P4-10: the SFTP secrets are repo-wide. Move them into a protected `production` environment limited to
   `main` and add `environment: production` to the `deploy` job (GitHub settings plus one workflow line).
-- P4-11: `main` has no branch protection or ruleset, and the repo's default branch is still `master` at its
+- Done in backlog B3 (2026-12-05: `main` protected, default branch). P4-11: `main` had no branch protection or ruleset, and the repo's default branch is still `master` at its
   first commit. The `test` job now gates the deploy, but a direct push still deploys once it passes.
   Settings only: protect `main` (require the `test` check) and make `main` the default branch.
 - P7-11 spikes: Lines with a 25 px wobble stars least on H (58%); Blocks with a 10 px overshoot least on
