@@ -12,16 +12,20 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 |---|---|---|---|---|---|
 | B1 | Tests that kill the two surviving mutants, M25 (coverage `'=` vs `'`) and M38 (the `dpr` factor in screen-to-letter), and record the 60/62 result in the state file | land mutation run | S | 3 | todo |
 | B2 | Check the live site by hand on a phone and a tablet: both cases, both modes, a resize, a reload | summary #2 | S | 3 | needs-decision |
-| B3 | Protect `main` (require the `test` check) and make `main` the default branch instead of `master` | P4-11, summary #5 | S | 3 | needs-decision |
+| B3 | Protect `main` (require the `test` check) and make `main` the default branch instead of `master` | P4-11, summary #5 | S | 3 | todo |
 | B4 | Move the SFTP secrets into a protected `production` environment limited to `main`; add `environment: production` to the `deploy` job | P4-10, summary #4 | S | 3 | needs-decision |
 | B5 | Bump `actions/setup-node` from v4 (Node 20, deprecated) to a release on Node 24 and re-pin its SHA | state Deferred | S | 2 | todo |
 | B6 | Watch a child play a few letters in each mode; tune `DETECT_SHARE` or `STROKE_CSS` if Lines `H` or Blocks `i j l` frustrate, then rerun the balance check | P7-11, summary #3 | S | 2 | needs-decision |
-| B7 | Make `Test-DocMap.ps1` require the symbol's declaration on a row's first line, not a mention, and fix its range guess (Nick's shared tool, outside this repo) | P9-2, summary #8 | S | 2 | needs-decision |
+| B7 | Make `Test-DocMap.ps1` require the symbol's declaration on a row's first line, not a mention, and fix its range guess (Nick's shared tool at `C:\Users\User1\.claude\tools`, outside this repo: test it on scratch folders, commit there only if that folder is a git repo) | P9-2, summary #8 | S | 2 | todo |
 | B8 | Swap the deploy's SFTP password (`sshpass`) for an SSH key restricted to SFTP into the site folder | P4-7, summary #6 | M | 2 | needs-decision |
-| B9 | Run `/research` (phase 8 was skipped): what comparable tracing apps offer, such as sound, numbers or a parent view | summary #9 | M | 2 | needs-decision |
+| B9 | Run `/research` (phase 8 was skipped): what comparable tracing apps offer, such as sound, numbers or a parent view; do it by invoking the research skill, which adds its findings to this ledger | summary #9 | M | 2 | todo |
 | B10 | Move the inline `onclick` handlers to `addEventListener`, then add a Content-Security-Policy and check the live host serves the page unchanged | P4-8, P5-13, summary #10 | M | 1 | todo |
 
 No row is L, so nothing needs splitting.
 
-Why the needs-decision rows wait: B2 and B6 need Nick's hands and a child; B3, B4 and B8 are GitHub
-settings, secrets or a server login; B7 changes a tool outside this repo; B9 is Nick's call to start.
+## Decisions (Nick, 2026-12-05)
+
+- Each row is merged into `main` and pushed as it lands. Every push to `main` redeploys the live site once
+  `npm test` passes in CI; Nick approved that for this backlog run. Check the deploy run with `gh run list`.
+- Nothing struck. B3 (via `gh api`), B7 and B9 are for sessions to do.
+- Still Nick's: B2 and B6 need his hands and a child; B4 and B8 touch secrets or the server login.
