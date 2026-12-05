@@ -42,7 +42,7 @@ No row is L, so nothing needs splitting.
   the `test` check is required, force pushes and deletion are off, `enforce_admins` is off so Nick (admin)
   can still push directly. `master` is left as it was.
 
-- **B7** (2026-12-05): `$HOME\.claude	ools` commit `03b048a` (local, not pushed; that repo was already
+- **B7** (2026-12-05): `$HOME\.claude\tools` commit `03b048a` (local, not pushed; that repo was already
   ahead of origin). A row's first line must declare its symbol (a call is drift), `-Fix` stretches a moved
   range to the declared block; `Test-TestDocMap.ps1` case 9 passes. warcardgame's map now shows 5 real drifts.
 - **B10** (2026-12-05): inline `onclick`s moved to `addEventListener` in `init`; CSP meta allows only the
