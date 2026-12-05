@@ -163,6 +163,8 @@ cut from `main` at 64e00c5.
   `index.html`, loads with no console errors, and the theme button is 44.9 px wide.
 - Full mutation run on 39f82d1: M1-M37 all killed when this was written; the remaining 25 were still
   running (mutants slowed to 1-6 minutes each). Rerun with `node tools/mutate.mjs --work <new folder>`.
+- That run ended 60/62: M25 (Blocks done at `>=` vs `>` the cover threshold) and M38 (the `dpr` factor in
+  `toLetterSpace`) survived. Backlog B1 (2026-12-05) added two tests that kill both (98 tests).
 
 ## Deploy steps
 

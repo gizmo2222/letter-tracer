@@ -10,7 +10,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 
 | id | item | source | size | value | status |
 |---|---|---|---|---|---|
-| B1 | Tests that kill the two surviving mutants, M25 (coverage `'=` vs `'`) and M38 (the `dpr` factor in screen-to-letter), and record the 60/62 result in the state file | land mutation run | S | 3 | todo |
+| B1 | Tests that kill the two surviving mutants, M25 (coverage `'=` vs `'`) and M38 (the `dpr` factor in screen-to-letter), and record the 60/62 result in the state file | land mutation run | S | 3 | done |
 | B2 | Check the live site by hand on a phone and a tablet: both cases, both modes, a resize, a reload | summary #2 | S | 3 | needs-decision |
 | B3 | Protect `main` (require the `test` check) and make `main` the default branch instead of `master` | P4-11, summary #5 | S | 3 | todo |
 | B4 | Move the SFTP secrets into a protected `production` environment limited to `main`; add `environment: production` to the `deploy` job | P4-10, summary #4 | S | 3 | needs-decision |
@@ -29,3 +29,9 @@ No row is L, so nothing needs splitting.
   `npm test` passes in CI; Nick approved that for this backlog run. Check the deploy run with `gh run list`.
 - Nothing struck. B3 (via `gh api`), B7 and B9 are for sessions to do.
 - Still Nick's: B2 and B6 need his hands and a child; B4 and B8 touch secrets or the server login.
+
+## Done
+
+- **B1** (2026-12-05): `tests/scoring.spec.mjs` checks 8 of 10 buckets (exactly 0.8) completes Blocks,
+  killing M25; `tests/bugs.spec.mjs` (phone, dpr 3) checks logged ink maps back under the finger, killing
+  M38. `--only M25,M38` kills both; 98 tests. The 60/62 result is recorded in `docs/overhaul-state.md`.
