@@ -53,3 +53,10 @@ No row is L, so nothing needs splitting.
   and added section 9 to `Test-TestDocMap.ps1`, uncommitted. Another session edited the same two files at
   the same time (added `-StartOnly`), so the working copy holds both and 3 checks fail. Settle it with
   whichever session owns that change before committing; do not run two writers on it.
+
+## Hand-over (2026-12-05)
+
+- The orchestrator pushed `main` at fa2a8b0 (B1 and B5), which deploys once CI passes. The batch session
+  could not push: auto mode's classifier blocked its `git push` and the B3 `gh api` call.
+- Next: run `/backlog` in a new session. B3 needs the `gh api` call run where auto mode allows it, or by Nick;
+  B7 waits until no other session is editing `Test-DocMap.ps1`.
