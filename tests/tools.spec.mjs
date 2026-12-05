@@ -123,3 +123,36 @@ test('every pinned action names its tag, and setup-node is a Node 24 release', (
   const node = pins.find(m => m[1] === 'actions/setup-node');
   expect(Number(node[2])).toBeGreaterThanOrEqual(5);
 });
+
+// Backlog B10: the page's CSP names the script's SHA-256, so an edit to the script blocks the page until
+// the hash is updated.
+test('the CSP meta in index.html names the hash of the inline script', () => {
+  const r = node(['tools/csp-hash.mjs']);
+  expect(r.status, 'The CSP script hash is stale. Run: node tools/csp-hash.mjs --fix\n' + r.stdout).toBe(0);
+});
+
+test('csp-hash --fix repairs a stale hash, and --dry-run writes nothing', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lt-csp-'));
+  const file = path.join(dir, 'index.html');
+  try {
+    const stale = fs.readFileSync('index.html', 'utf8').replace(/sha256-[^']*/, 'sha256-stale');
+    fs.writeFileSync(file, stale);
+    expect(node(['tools/csp-hash.mjs', '--file', file]).status).toBe(1);
+    expect(node(['tools/csp-hash.mjs', '--file', file, '--fix', '--dry-run']).status).toBe(0);
+    expect(fs.readFileSync(file, 'utf8')).toBe(stale);
+    expect(node(['tools/csp-hash.mjs', '--file', file, '--fix']).status).toBe(0);
+    expect(fs.readFileSync(file, 'utf8')).not.toBe(stale);
+    expect(node(['tools/csp-hash.mjs', '--file', file]).status).toBe(0);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a mutated copy gets a fresh CSP hash, and mutate.mjs applies it to each scratch copy', async () => {
+  const { withCspHash, scriptHash, metaHash } = await import('../tools/csp-hash.mjs');
+  const html = fs.readFileSync('index.html', 'utf8');
+  const m = JSON.parse(fs.readFileSync('tools/mutants.json', 'utf8'))[0];
+  const mutated = html.replace(m.find, () => m.replace);
+  expect(metaHash(mutated)).not.toBe(scriptHash(mutated));
+  const fixed = withCspHash(mutated);
+  expect(metaHash(fixed)).toBe(scriptHash(fixed));
+  expect(fs.readFileSync('tools/mutate.mjs', 'utf8')).toContain('withCspHash(html.replace(m.find');
+});

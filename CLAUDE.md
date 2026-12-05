@@ -17,7 +17,7 @@ Then browse to http://localhost:5501. Check touch input with the browser's devic
 ## Test
 
 Playwright loads `index.html` from disk and drives it with mouse and synthetic touch events
-(`tests/*.spec.mjs`, 99 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
+(`tests/*.spec.mjs`, 103 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
 `tests/fixtures.mjs`). Timer tests pause Playwright's fake clock after load. The first time, install the browser:
 
 ```powershell
@@ -58,7 +58,8 @@ node tools/screens.mjs --out $env:TEMP\lt-screens
 ```
 
 Rules the tests hold you to: the README's tuning table is pinned to the constants (change both); a
-line a mutant targets keeps its `find` text in step (`tests/tools.spec.mjs` fails otherwise); tool tests
+line a mutant targets keeps its `find` text in step (`tests/tools.spec.mjs` fails otherwise); the CSP meta in `index.html` names the script's SHA-256, so
+after any edit to the script run `node tools/csp-hash.mjs --fix` (a test fails otherwise); tool tests
 go in `tests/tools.spec.mjs`, which the mutation run leaves out.
 
 For look and feel, still check by hand in the browser: both cases, both modes, a resize, and a reload

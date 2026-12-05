@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j85wIALCaHea2TaaGp3KE4ISz7Y8fTGcNe7zFLiInGU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>Letter Tracer</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -410,12 +411,12 @@
 <!-- Top bar -->
 <div id="topbar">
   <div id="app-title">LETTER TRACER</div>
-  <button class="btn" id="case-btn" onclick="toggleCase()" aria-label="Switch between capital and small letters">Aa</button>
-  <button class="btn" id="theme-btn" onclick="openThemes()" style="padding:7px 10px" title="Color theme" aria-label="Color theme">🎨</button>
+  <button class="btn" id="case-btn" aria-label="Switch between capital and small letters">Aa</button>
+  <button class="btn" id="theme-btn" style="padding:7px 10px" title="Color theme" aria-label="Color theme">🎨</button>
   <div id="nav">
-    <button class="arrow-btn" onclick="prevLetter()" aria-label="Previous letter">◀</button>
-    <div id="letter-display" onclick="openGrid()" title="Pick a letter" role="button" tabindex="0" aria-label="Letter A: pick a letter">A</div>
-    <button class="arrow-btn" onclick="nextLetter()" aria-label="Next letter">▶</button>
+    <button class="arrow-btn" id="prev-btn" aria-label="Previous letter">◀</button>
+    <div id="letter-display" title="Pick a letter" role="button" tabindex="0" aria-label="Letter A: pick a letter">A</div>
+    <button class="arrow-btn" id="next-btn" aria-label="Next letter">▶</button>
   </div>
 </div>
 
@@ -430,23 +431,23 @@
 <div id="bottombar">
   <div id="stars-display" role="status"></div>
   <div id="size-ctrl">
-    <button class="btn size-btn" onclick="adjustSize(-1)" aria-label="Smaller letter">−</button>
-    <button class="btn size-btn" onclick="adjustSize(+1)" aria-label="Bigger letter">+</button>
+    <button class="btn size-btn" id="size-down-btn" aria-label="Smaller letter">−</button>
+    <button class="btn size-btn" id="size-up-btn" aria-label="Bigger letter">+</button>
   </div>
-  <button class="btn" id="mode-btn" onclick="toggleMode()" aria-label="Switch between line and block letters">Lines</button>
+  <button class="btn" id="mode-btn" aria-label="Switch between line and block letters">Lines</button>
   <div id="progress-wrap">
     <div id="progress-bg" role="progressbar" aria-label="How much of the letter is done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div id="progress-bar"></div>
     </div>
   </div>
-  <button class="btn" id="clear-btn" onclick="clearDrawing()">Clear</button>
+  <button class="btn" id="clear-btn">Clear</button>
 </div>
 
 <!-- Letter grid overlay -->
-<div id="grid-overlay" onclick="if(event.target===this)closeGrid()" role="dialog" aria-modal="true" aria-labelledby="grid-title">
+<div id="grid-overlay" role="dialog" aria-modal="true" aria-labelledby="grid-title">
   <h2 id="grid-title">PICK A LETTER</h2>
   <div id="letter-grid"></div>
-  <button class="btn" onclick="closeGrid()" style="margin-top:4px">Close</button>
+  <button class="btn" id="grid-close-btn" style="margin-top:4px">Close</button>
 </div>
 
 <!-- Celebration overlay -->
@@ -455,10 +456,10 @@
 </div>
 
 <!-- Theme overlay -->
-<div id="theme-overlay" onclick="if(event.target===this)closeThemes()" role="dialog" aria-modal="true" aria-labelledby="theme-title">
+<div id="theme-overlay" role="dialog" aria-modal="true" aria-labelledby="theme-title">
   <h2 id="theme-title">COLOR THEME</h2>
   <div id="theme-options"></div>
-  <button class="btn" onclick="closeThemes()">Done</button>
+  <button class="btn" id="theme-close-btn">Done</button>
 </div>
 
 <!-- Confetti container -->
@@ -734,6 +735,22 @@ function init() {
     contDraw(canvasPos(e));
   });
   window.addEventListener('mouseup', endDraw);
+  // Buttons are wired here, not with onclick attributes, so the page's CSP can forbid inline handlers
+  const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+  on('case-btn', toggleCase);
+  on('theme-btn', openThemes);
+  on('prev-btn', prevLetter);
+  on('next-btn', nextLetter);
+  on('letter-display', openGrid);
+  on('size-down-btn', () => adjustSize(-1));
+  on('size-up-btn', () => adjustSize(+1));
+  on('mode-btn', toggleMode);
+  on('clear-btn', clearDrawing);
+  on('grid-close-btn', closeGrid);
+  on('theme-close-btn', closeThemes);
+  // A click on the dimmed backdrop itself (not on its contents) closes the dialog
+  on('grid-overlay', e => { if (e.target === e.currentTarget) closeGrid(); });
+  on('theme-overlay', e => { if (e.target === e.currentTarget) closeThemes(); });
   document.getElementById('letter-display').addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGrid(); }
   });
