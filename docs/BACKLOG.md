@@ -16,10 +16,10 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | B4 | Move the SFTP secrets into a protected `production` environment limited to `main`; add `environment: production` to the `deploy` job | P4-10, summary #4 | S | 3 | needs-decision |
 | B5 | Bump `actions/setup-node` from v4 (Node 20, deprecated) to a release on Node 24 and re-pin its SHA | state Deferred | S | 2 | done |
 | B6 | Watch a child play a few letters in each mode; tune `DETECT_SHARE` or `STROKE_CSS` if Lines `H` or Blocks `i j l` frustrate, then rerun the balance check | P7-11, summary #3 | S | 2 | needs-decision |
-| B7 | Make `Test-DocMap.ps1` require the symbol's declaration on a row's first line, not a mention, and fix its range guess (Nick's shared tool at `C:\Users\User1\.claude\tools`, outside this repo: test it on scratch folders, commit there only if that folder is a git repo) | P9-2, summary #8 | S | 2 | todo |
+| B7 | Make `Test-DocMap.ps1` require the symbol's declaration on a row's first line, not a mention, and fix its range guess (Nick's shared tool at `C:\Users\User1\.claude\tools`, outside this repo: test it on scratch folders, commit there only if that folder is a git repo) | P9-2, summary #8 | S | 2 | done |
 | B8 | Swap the deploy's SFTP password (`sshpass`) for an SSH key restricted to SFTP into the site folder | P4-7, summary #6 | M | 2 | needs-decision |
-| B9 | Run `/research` (phase 8 was skipped): what comparable tracing apps offer, such as sound, numbers or a parent view; do it by invoking the research skill, which adds its findings to this ledger | summary #9 | M | 2 | todo |
-| B10 | Move the inline `onclick` handlers to `addEventListener`, then add a Content-Security-Policy and check the live host serves the page unchanged | P4-8, P5-13, summary #10 | M | 1 | todo |
+| B9 | Run `/research` (phase 8 was skipped): what comparable tracing apps offer, such as sound, numbers or a parent view; do it by invoking the research skill, which adds its findings to this ledger | summary #9 | M | 2 | todo (round one done, see Hand-over) |
+| B10 | Move the inline `onclick` handlers to `addEventListener`, then add a Content-Security-Policy and check the live host serves the page unchanged | P4-8, P5-13, summary #10 | M | 1 | done (not pushed) |
 
 No row is L, so nothing needs splitting.
 
@@ -42,19 +42,22 @@ No row is L, so nothing needs splitting.
   the `test` check is required, force pushes and deletion are off, `enforce_admins` is off so Nick (admin)
   can still push directly. `master` is left as it was.
 
-## Notes for the next batch (2026-12-05)
+- **B7** (2026-12-05): `$HOME\.claude	ools` commit `03b048a` (local, not pushed; that repo was already
+  ahead of origin). A row's first line must declare its symbol (a call is drift), `-Fix` stretches a moved
+  range to the declared block; `Test-TestDocMap.ps1` case 9 passes. warcardgame's map now shows 5 real drifts.
+- **B10** (2026-12-05): inline `onclick`s moved to `addEventListener` in `init`; CSP meta allows only the
+  script by SHA-256 (`img-src 'self' data:` for the favicon). `node tools/csp-hash.mjs --fix` after any script
+  edit (a test fails otherwise); `mutate.mjs` rehashes each mutant. 103 tests. Live host sends no CSP header.
 
-- B1, B5 and B3 were pushed; run 47494972053 passed test and deploy (no Node 20 warning), and the live page
-  matches `main`'s `index.html`.
-- **B7** is still todo. This batch changed `Test-DocMap.ps1` (first line must declare the symbol unless the
-  file never declares it; `-Fix` stretches a moved range to the end of the declared block, never shrinks it)
-  and added section 9 to `Test-TestDocMap.ps1`, uncommitted. Another session edited the same two files at
-  the same time (added `-StartOnly`), so the working copy holds both and 3 checks fail. Settle it with
-  whichever session owns that change before committing; do not run two writers on it.
+## Hand-over (2026-12-05, second batch)
 
-## Hand-over (2026-12-05)
-
-- The orchestrator pushed `main` at fa2a8b0 (B1 and B5), which deploys once CI passes. The batch session
-  could not push: auto mode's classifier blocked its `git push` and the B3 `gh api` call.
-- Next: run `/backlog` in a new session. B3 is done (Nick said to allow pushes and the settings call);
-  B7 waits until no other session is editing `Test-DocMap.ps1`.
+- **Not pushed:** auto mode refused `git push origin main` twice. `main` holds B10 (merge `7fcc8dc`) and
+  this ledger commit, ahead of origin; Nick pushes (that deploys), then checks the run with `gh run watch`
+  and that the live page has the CSP meta and works (buttons, picker backdrop, theme dialog).
+- B10's mutation check was not rerun: the machine was loaded (124 node processes) and the baseline timed out
+  on one long test that passes alone. When quiet: `node tools/mutate.mjs --work $env:TEMP\lt-mutants-b10`.
+- **B9** stopped at the 150k context line after research round one: 10 notes files in `docs/research/`
+  (brief.md plus one per angle), committed on `main`. Next session: `/backlog work` takes B9 first; run the
+  research skill and resume at step 4 (round two, gaps) from those notes' Findings and Candidates blocks.
+  Known gaps: the App Store review RSS returned no entries, Google Play, Reddit and Wayback did not open
+  (so `references/sources.md` needs those endpoints fixed); one worker still tallied 369 reviews.
