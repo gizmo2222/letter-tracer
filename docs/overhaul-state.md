@@ -202,7 +202,7 @@ Left by Nick's choice at phase 10; pick up with `/backlog`. Rows are in `docs/ov
 - P9-2 follow-up: `Test-DocMap.ps1` (Nick's shared tool, outside this repo) checks only that the symbol's
   name is on a row's first line, so a call site passes. It should check for the declaration. Its `-Fix`
   also guessed the `deploy` row's range wrong at phase 10 (fixed by hand).
-- `actions/setup-node` v4 targets Node 20, which GitHub warns is deprecated. Bump to a release on Node 24 and
+- Done in backlog B5 (2026-12-05, now v7.2.0): `actions/setup-node` v4 targets Node 20, which GitHub warns is deprecated. Bump to a release on Node 24 and
   re-pin its SHA (the tools test checks every `uses:` is pinned).
 - Declined, for the record: P2-14 (`STROKE_DONE` 0.85 stays), P5-11 (no split bucket helper), P6-10 (Blocks
   redraw ~65 ms per letter change is fine), P6-11 (`user-scalable=no` kept so pinches don't zoom while
