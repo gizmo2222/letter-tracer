@@ -38,3 +38,18 @@ No row is L, so nothing needs splitting.
 - **B5** (2026-12-05): `deploy.yml` pins `actions/setup-node` v7.2.0 (`8fccf15`, runs on `node24`) in
   place of v4. A tools test checks every `uses:` names its tag and setup-node is v5 or later; 99 tests.
   Takes effect on the next push to `main`; check that run's log for the Node 20 warning gone.
+
+## Notes for the next batch (2026-12-05)
+
+- **Not pushed.** The auto-mode classifier blocked `git push origin main` (it deploys) and the `gh api`
+  settings call, so B1, B5 and this note are merged on local `main` only. Nick runs `git push origin main`,
+  then watches the deploy with `gh run watch`; or he adds a permission rule so sessions can push.
+- **B3** is still todo, blocked the same way. The commands: `gh api -X PATCH repos/gizmo2222/letter-tracer
+  -f default_branch=main`, then `PUT repos/gizmo2222/letter-tracer/branches/main/protection` with
+  `required_status_checks: {strict: false, contexts: [test]}`, `enforce_admins: false` (so Nick can still push
+  directly), `required_pull_request_reviews: null`, `restrictions: null`.
+- **B7** is still todo. This batch changed `Test-DocMap.ps1` (first line must declare the symbol unless the
+  file never declares it; `-Fix` stretches a moved range to the end of the declared block, never shrinks it)
+  and added section 9 to `Test-TestDocMap.ps1`, uncommitted. Another session edited the same two files at
+  the same time (added `-StartOnly`), so the working copy holds both and 3 checks fail. Settle it with
+  whichever session owns that change before committing; do not run two writers on it.
