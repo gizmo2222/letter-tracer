@@ -15,7 +15,8 @@ const HASH = /script-src 'sha256-[^']*'/;
 export function scriptHash(html) {
   const m = html.match(SCRIPT);
   if (!m) throw new Error('No inline <script> found.');
-  return crypto.createHash('sha256').update(m[1], 'utf8').digest('base64');
+  // The HTML parser turns CRLF into LF before the browser hashes the script, so hash what it hashes
+  return crypto.createHash('sha256').update(m[1].replace(/\r\n?/g, '\n'), 'utf8').digest('base64');
 }
 
 // The hash the meta currently names, or null

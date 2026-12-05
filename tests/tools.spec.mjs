@@ -154,5 +154,7 @@ test('a mutated copy gets a fresh CSP hash, and mutate.mjs applies it to each sc
   expect(metaHash(mutated)).not.toBe(scriptHash(mutated));
   const fixed = withCspHash(mutated);
   expect(metaHash(fixed)).toBe(scriptHash(fixed));
+  // Browsers hash the parsed script, where CRLF is already LF, so a CRLF checkout keeps the same hash
+  expect(scriptHash(html.replace(/\n/g, '\r\n'))).toBe(scriptHash(html));
   expect(fs.readFileSync('tools/mutate.mjs', 'utf8')).toContain('withCspHash(html.replace(m.find');
 });
