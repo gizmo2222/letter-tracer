@@ -114,3 +114,12 @@ test('the deploy workflow is read-only, pinned, main-only and gated on the tests
   expect(deploy).toMatch(/^    if: github\.ref == 'refs\/heads\/main'$/m);
   expect(yml).toMatch(/^  test:[\s\S]*npm test/m);
 });
+
+// Backlog B5: setup-node v4 ran on the deprecated Node 20; v5 and later run on Node 24.
+test('every pinned action names its tag, and setup-node is a Node 24 release', () => {
+  const yml = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
+  const pins = [...yml.matchAll(/uses: (\S+)@[0-9a-f]{40} # v(\d+)\S*$/gm)];
+  expect(pins.length).toBe([...yml.matchAll(/uses: /g)].length);
+  const node = pins.find(m => m[1] === 'actions/setup-node');
+  expect(Number(node[2])).toBeGreaterThanOrEqual(5);
+});

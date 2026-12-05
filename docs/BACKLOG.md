@@ -14,7 +14,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | B2 | Check the live site by hand on a phone and a tablet: both cases, both modes, a resize, a reload | summary #2 | S | 3 | needs-decision |
 | B3 | Protect `main` (require the `test` check) and make `main` the default branch instead of `master` | P4-11, summary #5 | S | 3 | todo |
 | B4 | Move the SFTP secrets into a protected `production` environment limited to `main`; add `environment: production` to the `deploy` job | P4-10, summary #4 | S | 3 | needs-decision |
-| B5 | Bump `actions/setup-node` from v4 (Node 20, deprecated) to a release on Node 24 and re-pin its SHA | state Deferred | S | 2 | todo |
+| B5 | Bump `actions/setup-node` from v4 (Node 20, deprecated) to a release on Node 24 and re-pin its SHA | state Deferred | S | 2 | done |
 | B6 | Watch a child play a few letters in each mode; tune `DETECT_SHARE` or `STROKE_CSS` if Lines `H` or Blocks `i j l` frustrate, then rerun the balance check | P7-11, summary #3 | S | 2 | needs-decision |
 | B7 | Make `Test-DocMap.ps1` require the symbol's declaration on a row's first line, not a mention, and fix its range guess (Nick's shared tool at `C:\Users\User1\.claude\tools`, outside this repo: test it on scratch folders, commit there only if that folder is a git repo) | P9-2, summary #8 | S | 2 | todo |
 | B8 | Swap the deploy's SFTP password (`sshpass`) for an SSH key restricted to SFTP into the site folder | P4-7, summary #6 | M | 2 | needs-decision |
@@ -35,3 +35,6 @@ No row is L, so nothing needs splitting.
 - **B1** (2026-12-05): `tests/scoring.spec.mjs` checks 8 of 10 buckets (exactly 0.8) completes Blocks,
   killing M25; `tests/bugs.spec.mjs` (phone, dpr 3) checks logged ink maps back under the finger, killing
   M38. `--only M25,M38` kills both; 98 tests. The 60/62 result is recorded in `docs/overhaul-state.md`.
+- **B5** (2026-12-05): `deploy.yml` pins `actions/setup-node` v7.2.0 (`8fccf15`, runs on `node24`) in
+  place of v4. A tools test checks every `uses:` names its tag and setup-node is v5 or later; 99 tests.
+  Takes effect on the next push to `main`; check that run's log for the Node 20 warning gone.
