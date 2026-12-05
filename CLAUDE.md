@@ -114,3 +114,9 @@ Line ranges for every key symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md). Chec
 A multi-session quality pass (round 1) ran phases 1-7 and 9 on branches `overhaul/phase-N` and landed on
 `main` in phase 10 (deferred items: the "Deferred" list in the state file, picked up with `/backlog`). Its ledger is `docs/overhaul-state.md`, its findings `docs/overhaul-findings.md`, and what
 changed, what was left and what to do next are in `docs/overhaul-summary.md`.
+
+## Research
+
+`docs/research.md` (under 400 lines; read it whole) is the product research: comparables, what users say, the ranked
+features R1-R22 and the do-not-build list. Evidence is in `docs/research/` (notes per angle, `check.md`), and each run
+has an entry in `docs/research/log.md`, newest first. Backlog rows built from it name their R id as source.
