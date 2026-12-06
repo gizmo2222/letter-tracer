@@ -4,6 +4,8 @@ A letter-tracing app for young children. One HTML file, no build step, no server
 
 Live at **[metacrystal.com/letter-tracer.html](https://metacrystal.com/letter-tracer.html)**.
 
+Every letter is free. No ads, nothing to buy, no account, and nothing you do is sent anywhere: settings are kept in the browser's localStorage on the device, and the page's Content-Security-Policy blocks every connection. The letter picker says so in one line.
+
 ## How it plays
 
 Pick a letter (tap the big letter at the top, or use ◀ ▶), then trace it. A star and confetti mean the letter was traced well.
