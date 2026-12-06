@@ -24,7 +24,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | B9 | Run `/research` (phase 8 was skipped): what comparable tracing apps offer, such as sound, numbers or a parent view; do it by invoking the research skill, which adds its findings to this ledger | summary #9 | M | 2 | done |
 | B13 | Trace your own name or word: a parent types it once, kept in localStorage, the child traces it letter by letter | R2 | M | 2 | done |
 | B10 | Move the inline `onclick` handlers to `addEventListener`, then add a Content-Security-Policy and check the live host serves the page unchanged | P4-8, P5-13, summary #10 | M | 1 | done |
-| B14 | Numbers 0-9 as a separate set, digits drawn by hand with school stroke order (not KanjiVG paths: CC BY-SA) | R8 | M | 1 | todo |
+| B14 | Numbers 0-9 as a separate set, digits drawn by hand with school stroke order (not KanjiVG paths: CC BY-SA) | R8 | M | 1 | done |
 
 No row is L, so nothing needs splitting.
 
@@ -65,6 +65,19 @@ No row is L, so nothing needs splitting.
 - **B13** (2026-12-06): the letter picker has a word box ("Your child's name or a word", A-Z a-z, 12 at most) and
   "Trace it"; the word is traced with its case as typed, ◀ ▶ move in it, a star moves on, the last letter says "You wrote
   Sam!" and wraps. Saved as `word`, `wordPos`, `wordOn`. `tests/word.spec.mjs`; 126 tests, 100% lines. No mutants yet for it.
+
+- **B14** (2026-12-06): `PATHS_DG` holds 0-9 drawn by hand (0 from the top anticlockwise, 5 down-round-hat); the case
+  button cycles Aa / aA / 12, with `digits` and `digit` saved; word mode leaves numbers. Balance run covers digits (43,152
+  scenarios, exit 0). `tests/digits.spec.mjs`; 140 tests, 100% lines. M16's find text is now `i === cur`.
+
+## Hand-over (2026-12-06, fourth batch)
+
+- B12, B13 and B14 are done and merged into `main`. Auto mode refused this session's `git push`; `main` reached origin
+  up to the B13 merge by a push from outside this session, and both deploys passed. B14 (`38146bf`) and this ledger
+  are committed locally only unless the push below went through: check `git status -sb`, then push `main` (it deploys).
+- No todo rows remain. Waiting on Nick: B2, B4, B6, B8 and B11 (stroke order on 13 letters).
+- Not run: the mutation check (`node tools/mutate.mjs --work $env:TEMP\lt-mutants-b14`); B13 and B14 added no mutants for
+  word mode or digits. Still to check by hand: the word box with a real phone keyboard, and digits in both modes.
 
 ## Hand-over (2026-12-05, third batch)
 
