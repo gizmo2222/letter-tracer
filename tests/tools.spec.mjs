@@ -92,7 +92,7 @@ test('the balance script writes one row per scenario, and rejects a bad argument
     const rows = JSON.parse(fs.readFileSync(out, 'utf8'));
     expect(rows.length).toBeGreaterThan(20);
     expect(rows.every(r => r.vp === 'desktop' && r.letter === 'A' && r.mode === 'lines')).toBe(true);
-    for (const bad of [['--sizes', '9'], ['--letters', '1'], ['--modes', 'paint'], ['--only', 'watch'], ['--seed', 'x']]) {
+    for (const bad of [['--sizes', '9'], ['--letters', '#'], ['--modes', 'paint'], ['--only', 'watch'], ['--seed', 'x']]) {
       const r = node(['tools/balance.mjs', '--out', out, ...bad]);
       expect(r.status).toBe(1);
       expect(r.stderr).toMatch(/bad|unknown/);
