@@ -19,7 +19,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | B5 | Bump `actions/setup-node` from v4 (Node 20, deprecated) to a release on Node 24 and re-pin its SHA | state Deferred | S | 2 | done |
 | B6 | Watch a child play a few letters in each mode; tune `DETECT_SHARE` or `STROKE_CSS` if Lines `H` or Blocks `i j l` frustrate, then rerun the balance check | P7-11, summary #3 | S | 2 | needs-decision |
 | B7 | Make `Test-DocMap.ps1` require the symbol's declaration on a row's first line, not a mention, and fix its range guess (Nick's shared tool at `C:\Users\User1\.claude\tools`, outside this repo: test it on scratch folders, commit there only if that folder is a git repo) | P9-2, summary #8 | S | 2 | done |
-| B12 | One plain line on the page: every letter free, no ads, nothing to buy, no account, nothing you do here is sent anywhere | R6 | S | 2 | todo |
+| B12 | One plain line on the page: every letter free, no ads, nothing to buy, no account, nothing you do here is sent anywhere | R6 | S | 2 | done |
 | B8 | Swap the deploy's SFTP password (`sshpass`) for an SSH key restricted to SFTP into the site folder | P4-7, summary #6 | M | 2 | needs-decision |
 | B9 | Run `/research` (phase 8 was skipped): what comparable tracing apps offer, such as sound, numbers or a parent view; do it by invoking the research skill, which adds its findings to this ledger | summary #9 | M | 2 | done |
 | B13 | Trace your own name or word: a parent types it once, kept in localStorage, the child traces it letter by letter | R2 | M | 2 | todo |
@@ -57,6 +57,10 @@ No row is L, so nothing needs splitting.
 - **B9** (2026-12-05): research done in two sessions: 15 Sonnet search workers in 2 rounds, 4 Opus checkers, 1 Opus
   writer. `docs/research.md` (264 lines, R1-R22), notes and `check.md` in `docs/research/`, run entry in
   `docs/research/log.md`. Confirmed rows added as B11-B14; the weakened rest stays in the report for Nick.
+
+- **B12** (2026-12-06): the letter picker carries one line (`#promise`): every letter free, no ads, nothing to buy,
+  no account, nothing sent, settings stay on this device; same words in a meta description and the README. Two tests:
+  shown and readable at 320x568, and no request beyond the page plus a CSP with no connect-src. No script change; 105 tests.
 
 ## Hand-over (2026-12-05, third batch)
 
