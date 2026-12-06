@@ -12,8 +12,13 @@ export function simulateLetter({ letter, lines, seed, only }) {
     t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   isLineMode = lines;
-  isUppercase = letter === letter.toUpperCase();
-  letterIndex = ALPHABET.indexOf(letter.toUpperCase());
+  // A digit picks the numbers set, a letter its case
+  isDigits = /[0-9]/.test(letter);
+  if (isDigits) digitIndex = +letter;
+  else {
+    isUppercase = letter === letter.toUpperCase();
+    letterIndex = ALPHABET.indexOf(letter.toUpperCase());
+  }
   renderLetter();
   const W = guideCanvas.width / dpr, H = guideCanvas.height / dpr;
 

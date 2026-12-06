@@ -1,4 +1,4 @@
-// Balance run: traces every letter, both cases and both modes, at several screen and letter sizes,
+// Balance run: traces every letter (both cases) and every digit in both modes, at several screen and letter sizes,
 // with good, wobbly, shifted, reversed, short, dot-tapping and scribbled traces, and logs each outcome.
 //
 //   node tools/balance.mjs --out <file.json> [--only phone,tablet] [--sizes 0,4,6] [--letters Ab]
@@ -21,7 +21,7 @@ const VIEWPORTS = {
   'tablet':  { width: 768,  height: 1024, dpr: 2 },
   'desktop': { width: 1366, height: 768,  dpr: 1 },
 };
-const ALL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const ALL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';   // appended, so letter seeds stay
 
 function args(argv) {
   const out = {};

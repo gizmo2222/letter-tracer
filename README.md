@@ -8,7 +8,7 @@ Every letter is free. No ads, nothing to buy, no account, and nothing you do is 
 
 ## How it plays
 
-Pick a letter (tap the big letter at the top, or use ◀ ▶), then trace it. A star and confetti mean the letter was traced well.
+Pick a letter (tap the big letter at the top, or use ◀ ▶), then trace it. Numbers 0-9 are a third set, after capitals and small letters, and trace the same way. A star and confetti mean the letter was traced well.
 
 **Lines mode** (default) teaches the strokes:
 
@@ -24,15 +24,15 @@ Pick a letter (tap the big letter at the top, or use ◀ ▶), then trace it. A 
 
 | Control | What it does |
 |---|---|
-| **Aa / aA** | Switch between capital and small letters |
+| **Aa / aA / 12** | Cycle capital letters, small letters and numbers 0-9; each set keeps its place |
 | 🎨 | Colour theme: Night, Paper, Chalk, Candy |
-| ◀ ▶, or tap the letter | Change letter |
-| **Trace it** (in the letter picker) | Type your child's name or a word (letters only, up to 12) and they trace it letter by letter, capitals and small letters as typed. ◀ ▶ move within the word, a star moves on to the next letter, and the last one says "You wrote ...!". Picking a single letter leaves the word; an empty box forgets it |
+| ◀ ▶, or tap the letter | Change letter (or number) |
+| **Trace it** (in the letter picker) | Type your child's name or a word (letters only, up to 12) and they trace it letter by letter, capitals and small letters as typed (from the numbers set too: a word leaves it). ◀ ▶ move within the word, a star moves on to the next letter, and the last one says "You wrote ...!". Picking a single letter leaves the word; an empty box forgets it |
 | **− / +** | Make the letter smaller or bigger (the drawing scales with it) |
 | **Lines / Blocks** | Switch mode |
 | **Clear** | Start the letter again |
 
-The theme, case, mode, size, current letter, word and star count are saved in the browser and come back next visit. Rotating a tablet or resizing the window keeps what's been drawn.
+The theme, case or numbers set, mode, size, current letter, current number, word and star count are saved in the browser and come back next visit. Rotating a tablet or resizing the window keeps what's been drawn.
 
 ## Tuning
 
@@ -51,7 +51,7 @@ The constants at the top of the script:
 
 ## Letter shapes
 
-Each letter is an SVG path in a 0–100 square (`PATHS_UC`, `PATHS_LC`). Each `M` starts a new stroke, and the strokes are traced in the order and direction they're written, so **the path data is the stroke order**. To change how a letter is taught, reorder its sub-paths or reverse a stroke's points.
+Each letter is an SVG path in a 0–100 square (`PATHS_UC`, `PATHS_LC`, and `PATHS_DG` for the numbers, drawn by hand in school stroke order). Each `M` starts a new stroke, and the strokes are traced in the order and direction they're written, so **the path data is the stroke order**. To change how a letter is taught, reorder its sub-paths or reverse a stroke's points.
 
 ## Content-Security-Policy
 

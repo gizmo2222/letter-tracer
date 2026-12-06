@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+Jxm7Oi6+5XYsn9zAsxkU467k2dpk0getXj+WI7Z59Q='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/5U3TlLISFFwAHFaUK8kPSsxYze/kowb3vAeU/TgYkA='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Trace letters with a finger or a mouse. Every letter is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
   <title>Letter Tracer</title>
   <style>
@@ -469,7 +469,7 @@
 <!-- Top bar -->
 <div id="topbar">
   <div id="app-title">LETTER TRACER</div>
-  <button class="btn" id="case-btn" aria-label="Switch between capital and small letters">Aa</button>
+  <button class="btn" id="case-btn" aria-label="Switch between capital letters, small letters and numbers">Aa</button>
   <button class="btn" id="theme-btn" style="padding:7px 10px" title="Color theme" aria-label="Color theme">🎨</button>
   <div id="nav">
     <button class="arrow-btn" id="prev-btn" aria-label="Previous letter">◀</button>
@@ -532,6 +532,7 @@
 <script>
 // ─── Constants ───────────────────────────────────────────
 const ALPHABET        = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const DIGITS          = '0123456789';
 const COVER_THRESHOLD = 0.80;    // Blocks mode: share of the letter the child must colour in
 const STROKE_DONE     = 0.85;    // Lines mode: share of a stroke traced, in order, to finish it
 const ACCURACY_MIN    = 0.70;    // share of the ink that must land on the letter to earn a star (a fat
@@ -604,6 +605,21 @@ const PATHS_LC = {
   x: 'M15,20 L85,82 M85,20 L15,82',
   y: 'M15,28 L50,68 L85,28 M50,68 L36,90 Q26,97 15,97',
   z: 'M15,20 L85,20 L15,82 L85,82',
+};
+
+// Number paths, same rules: drawn by hand in school stroke order (0 from the top, anticlockwise;
+// 5 down, round, then its hat last)
+const PATHS_DG = {
+  0: 'M50,5 Q14,5 14,50 Q14,95 50,95 Q86,95 86,50 Q86,5 50,5',
+  1: 'M30,22 L52,5 L52,95',
+  2: 'M18,26 Q20,5 50,5 Q82,5 82,30 Q82,52 18,95 L84,95',
+  3: 'M18,16 Q30,5 50,5 Q80,5 80,27 Q80,50 46,50 Q84,50 84,73 Q84,95 50,95 Q28,95 16,84',
+  4: 'M60,5 L14,66 L88,66 M68,24 L68,95',
+  5: 'M28,5 L24,44 Q38,37 54,37 Q84,37 84,66 Q84,95 52,95 Q28,95 18,84 M28,5 L78,5',
+  6: 'M76,10 Q66,5 52,5 Q16,5 16,55 Q16,95 50,95 Q84,95 84,68 Q84,42 50,42 Q24,42 17,60',
+  7: 'M16,5 L84,5 L38,95',
+  8: 'M76,20 Q74,5 50,5 Q22,5 22,27 Q22,46 50,50 Q82,54 82,74 Q82,95 50,95 Q18,95 18,74 Q18,54 50,50 Q78,46 76,20',
+  9: 'M80,30 Q80,5 50,5 Q18,5 18,30 Q18,56 50,56 Q80,56 80,30 L80,95',
 };
 
 // ─── Themes ───────────────────────────────────────────────
@@ -719,6 +735,8 @@ function closeOverlay(id) {
 // ─── State ───────────────────────────────────────────────
 let letterIndex   = 0;
 let isUppercase   = true;
+let isDigits      = false;  // the numbers set (0-9); the case button cycles capitals, small, numbers
+let digitIndex    = 0;      // its own place, so switching sets keeps each set's
 let isLineMode    = true;   // true = single-stroke paths, false = block letters
 let totalStars    = 0;
 let celebrated    = false;
@@ -765,6 +783,8 @@ function loadPrefs() {
     if (Number.isInteger(p.size) && p.size >= 0 && p.size < SIZE_STEPS.length) sizeStepIndex = p.size;
     if (Number.isInteger(p.stars) && p.stars >= 0) totalStars = p.stars;
     if (Number.isInteger(p.letter) && p.letter >= 0 && p.letter < ALPHABET.length) letterIndex = p.letter;
+    if (typeof p.digits === 'boolean') isDigits = p.digits;
+    if (Number.isInteger(p.digit) && p.digit >= 0 && p.digit < DIGITS.length) digitIndex = p.digit;
     if (typeof p.word === 'string' && /^[A-Za-z]{1,12}$/.test(p.word)) word = p.word;
     if (word && Number.isInteger(p.wordPos) && p.wordPos >= 0 && p.wordPos < word.length) wordPos = p.wordPos;
     if (word && typeof p.wordOn === 'boolean') wordOn = p.wordOn;
@@ -777,7 +797,7 @@ function savePrefs() {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       theme: activeThemeName, upper: isUppercase, lineMode: isLineMode,
       size: sizeStepIndex, stars: totalStars, letter: letterIndex,
-      word, wordPos, wordOn,
+      digits: isDigits, digit: digitIndex, word, wordPos, wordOn,
     }));
   } catch { /* not saved; the app still works */ }
 }
@@ -856,8 +876,8 @@ function debounce(fn, ms) {
 // Button labels, colours and enabled states that follow the current settings
 function syncControls() {
   const caseBtn = document.getElementById('case-btn');
-  caseBtn.textContent       = isUppercase ? 'Aa' : 'aA';
-  caseBtn.style.color       = isUppercase ? 'var(--orange)' : 'var(--purple)';
+  caseBtn.textContent       = isDigits ? '12' : isUppercase ? 'Aa' : 'aA';
+  caseBtn.style.color       = isDigits ? 'var(--accent)' : isUppercase ? 'var(--orange)' : 'var(--purple)';
   caseBtn.style.borderColor = caseBtn.style.color;
   caseBtn.disabled          = wordOn;   // the word sets the case
 
@@ -897,10 +917,12 @@ function resize() {
 
 // ─── Current letter ───────────────────────────────────────
 function getLetter() {
+  if (isDigits) return DIGITS[digitIndex];
   return isUppercase ? ALPHABET[letterIndex] : ALPHABET[letterIndex].toLowerCase();
 }
 
 function getPathStr() {
+  if (isDigits) return PATHS_DG[getLetter()];
   return isUppercase ? PATHS_UC[getLetter()] : PATHS_LC[getLetter()];
 }
 
@@ -957,9 +979,11 @@ function updateLetterDisplay() {
   const display = document.getElementById('letter-display');
   display.style.fontSize = '';
   display.classList.toggle('word', wordOn);
+  const kind = isDigits ? 'number' : 'letter';
+  display.title = `Pick a ${kind}`;
   if (!wordOn) {
     display.textContent = getLetter();
-    display.setAttribute('aria-label', `Letter ${getLetter()}: pick a letter`);
+    display.setAttribute('aria-label', `${isDigits ? 'Number' : 'Letter'} ${getLetter()}: pick a ${kind}`);
     return;
   }
   display.textContent = '';
@@ -1480,13 +1504,15 @@ function clearDrawing() { renderLetter(); }
 
 function prevLetter() {
   if (wordOn) return stepWord(-1);
-  letterIndex = (letterIndex - 1 + ALPHABET.length) % ALPHABET.length;
+  if (isDigits) digitIndex = (digitIndex - 1 + DIGITS.length) % DIGITS.length;
+  else letterIndex = (letterIndex - 1 + ALPHABET.length) % ALPHABET.length;
   savePrefs();
   renderLetter();
 }
 function nextLetter() {
   if (wordOn) return stepWord(1);
-  letterIndex = (letterIndex + 1) % ALPHABET.length;
+  if (isDigits) digitIndex = (digitIndex + 1) % DIGITS.length;
+  else letterIndex = (letterIndex + 1) % ALPHABET.length;
   savePrefs();
   renderLetter();
 }
@@ -1498,15 +1524,19 @@ function adjustSize(delta) {
   renderLetter(true);   // the ink scales with the letter
 }
 
+// Capitals, then small letters, then numbers, then capitals again
 function toggleCase() {
-  isUppercase = !isUppercase;
+  if (isDigits)         { isDigits = false; isUppercase = true; }
+  else if (isUppercase) isUppercase = false;
+  else                  isDigits = true;
   syncControls();
   savePrefs();
   renderLetter();
 }
 
 function pickLetter(idx) {
-  letterIndex = idx;
+  if (isDigits) digitIndex = idx;
+  else letterIndex = idx;
   wordOn = false;   // a single letter leaves word mode; the word stays saved
   syncControls();
   savePrefs();
@@ -1527,10 +1557,13 @@ function buildLetterGrid() {
 }
 
 function openGrid() {
+  const cur = isDigits ? digitIndex : letterIndex;
+  document.getElementById('grid-title').textContent = isDigits ? 'PICK A NUMBER' : 'PICK A LETTER';
   document.querySelectorAll('.letter-pick-btn').forEach((btn, i) => {
-    btn.textContent = isUppercase ? ALPHABET[i] : ALPHABET[i].toLowerCase();
-    btn.classList.toggle('active', i === letterIndex);
-    btn.setAttribute('aria-pressed', String(i === letterIndex));
+    btn.hidden = isDigits && i >= DIGITS.length;   // the numbers set uses the first ten buttons
+    btn.textContent = isDigits ? DIGITS[i] || '' : isUppercase ? ALPHABET[i] : ALPHABET[i].toLowerCase();
+    btn.classList.toggle('active', i === cur);
+    btn.setAttribute('aria-pressed', String(i === cur));
   });
   document.getElementById('word-input').value = word;
   openOverlay('grid-overlay', '.letter-pick-btn.active');
@@ -1544,6 +1577,7 @@ function applyWordLetter() {
   const ch = word[wordPos];
   letterIndex = ALPHABET.indexOf(ch.toUpperCase());
   isUppercase = ch === ch.toUpperCase();
+  isDigits = false;   // words are letters only
 }
 
 // Moves along the word, wrapping at either end
