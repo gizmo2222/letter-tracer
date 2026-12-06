@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j85wIALCaHea2TaaGp3KE4ISz7Y8fTGcNe7zFLiInGU='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Trace letters with a finger or a mouse. Every letter is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
   <title>Letter Tracer</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -230,6 +231,16 @@
       letter-spacing: 3px;
     }
 
+    /* Backlog B12: the plain promise to parents, under the letter picker */
+    #promise {
+      max-width: 380px;
+      color: #d8d8d8;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+    }
+
     #letter-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -447,6 +458,7 @@
 <div id="grid-overlay" role="dialog" aria-modal="true" aria-labelledby="grid-title">
   <h2 id="grid-title">PICK A LETTER</h2>
   <div id="letter-grid"></div>
+  <p id="promise">Every letter is free. No ads, nothing to buy, no account. Nothing you do here is sent anywhere: settings stay on this device.</p>
   <button class="btn" id="grid-close-btn" style="margin-top:4px">Close</button>
 </div>
 

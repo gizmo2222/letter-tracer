@@ -17,7 +17,7 @@ Then browse to http://localhost:5501. Check touch input with the browser's devic
 ## Test
 
 Playwright loads `index.html` from disk and drives it with mouse and synthetic touch events
-(`tests/*.spec.mjs`, 103 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
+(`tests/*.spec.mjs`, 105 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
 `tests/fixtures.mjs`). Timer tests pause Playwright's fake clock after load. The first time, install the browser:
 
 ```powershell

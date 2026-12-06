@@ -159,3 +159,37 @@ test('reduced motion turns off the confetti and pulses', async ({ browser }) => 
   expect(pulse).toBe('none');
   await ctx.close();
 });
+
+// Backlog B12 (research R6): the page says plainly that it is free and sends nothing, and keeps that promise
+test('the letter picker states the promise, readable and on screen on a small phone', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await loadApp(page, { theme: 'Paper' });
+  await page.click('#letter-display');
+  const p = page.locator('#promise');
+  await expect(p).toBeVisible();
+  await expect(p).toContainText('free');
+  await expect(p).toContainText('No ads, nothing to buy, no account');
+  await expect(p).toContainText('Nothing you do here is sent anywhere');
+  const r = await p.evaluate(el => {
+    const b = el.getBoundingClientRect(), c = document.getElementById('grid-close-btn').getBoundingClientRect();
+    return { top: b.top, bottom: b.bottom, closeBottom: c.bottom, color: getComputedStyle(el).color };
+  });
+  expect(r.top).toBeGreaterThanOrEqual(0);
+  expect(r.closeBottom).toBeLessThanOrEqual(568);
+  expect(r.color).toBe('rgb(216, 216, 216)');        // light grey on the 88% black backdrop: about 13:1
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /free.*no ads.*sent anywhere/);
+  await ctx.close();
+});
+
+test('nothing is fetched beyond the page itself, and the CSP forbids any connection', async ({ page }) => {
+  const urls = [];
+  page.on('request', r => urls.push(r.url()));
+  await loadApp(page);
+  await mouseStroke(page, [[100, 100], [200, 200]]);
+  await page.click('#next-btn');
+  expect(urls.filter(u => !u.startsWith('file:') && !u.startsWith('data:'))).toEqual([]);
+  const csp = await page.getAttribute('meta[http-equiv="Content-Security-Policy"]', 'content');
+  expect(csp).toMatch(/default-src 'none'/);
+  expect(csp).not.toMatch(/connect-src|frame-src|child-src/);
+});
