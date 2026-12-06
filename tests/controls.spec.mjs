@@ -39,7 +39,7 @@ test.describe('letter arrows', () => {
   });
 });
 
-test('the case button switches to small letters and back, and is saved', async ({ page }) => {
+test('the case button switches to small letters and back (by way of numbers), and is saved', async ({ page }) => {
   await loadApp(page);
   const btn = page.locator('#case-btn');
   await expect(btn).toHaveText('Aa');
@@ -47,6 +47,7 @@ test('the case button switches to small letters and back, and is saved', async (
   await expect(btn).toHaveText('aA');
   expect((await state(page)).letter).toBe('a');
   expect((await saved(page)).upper).toBe(false);
+  await btn.click();   // numbers (tests/digits.spec.mjs)
   await btn.click();
   expect((await state(page)).letter).toBe('A');
   expect((await saved(page)).upper).toBe(true);

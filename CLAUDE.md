@@ -17,7 +17,7 @@ Then browse to http://localhost:5501. Check touch input with the browser's devic
 ## Test
 
 Playwright loads `index.html` from disk and drives it with mouse and synthetic touch events
-(`tests/*.spec.mjs`, 126 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
+(`tests/*.spec.mjs`, 140 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
 `tests/fixtures.mjs`). Timer tests pause Playwright's fake clock after load. The first time, install the browser:
 
 ```powershell
@@ -44,8 +44,8 @@ is new, empty or one it made, so give it a fresh one:
 node tools/mutate.mjs --work $env:TEMP\lt-mutants-new
 ```
 
-Balance run (traces all 52 letters in both modes at three screens and four sizes, about 36,000
-scenarios in 5 minutes; checks the rules in `tests/scenarios.mjs`, exit 2 when one breaks):
+Balance run (traces all 52 letters and 10 digits in both modes at three screens and four sizes, about 43,000
+scenarios in 6 minutes; checks the rules in `tests/scenarios.mjs`, exit 2 when one breaks):
 
 ```powershell
 node tools/balance.mjs --out $env:TEMP\lt-balance.json
