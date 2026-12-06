@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j85wIALCaHea2TaaGp3KE4ISz7Y8fTGcNe7zFLiInGU='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+Jxm7Oi6+5XYsn9zAsxkU467k2dpk0getXj+WI7Z59Q='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>Letter Tracer</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -88,11 +88,14 @@
       color: var(--orange);
       min-width: 48px;
     }
+    #case-btn:disabled { opacity: 0.4; cursor: default; }   /* word mode: the word sets the case */
+    #topbar .btn { flex-shrink: 0; }
 
     #nav {
       display: flex;
       align-items: center;
       gap: 4px;
+      min-width: 0;   /* a long word shrinks the letter display, not the buttons */
     }
     .arrow-btn {
       background: none;
@@ -119,6 +122,20 @@
       text-align: center;
       cursor: pointer;
       line-height: 1;
+    }
+    /* Word mode: the whole word, the current letter marked; updateLetterDisplay shrinks the font to fit */
+    #letter-display.word {
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      padding-left: 0;
+      padding-right: 0;
+      line-height: 30px;   /* centred in the 44 px box at any font size */
+    }
+    #letter-display .cur {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     /* ── Canvas area ── */
@@ -259,6 +276,35 @@
     }
     .letter-pick-btn:active { transform: scale(0.9); }
 
+    /* Trace a name or word: a parent types it once */
+    #word-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      max-width: 380px;
+    }
+    #word-row label {
+      flex: 1 0 100%;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    #word-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 1.1rem;
+      color: var(--text);
+      background: var(--panel);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #word-input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
     /* ── Celebration overlay ── */
     #celebration-overlay {
       display: none;
@@ -277,6 +323,7 @@
       color: var(--gold);
       text-align: center;
       padding: 0 12px;
+      overflow-wrap: anywhere;   /* "You wrote <a long word>!" stays on a small screen */
       text-shadow: 0 0 30px var(--accent), 0 0 60px var(--accent);
       animation: celebPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
     }
@@ -447,6 +494,11 @@
 <div id="grid-overlay" role="dialog" aria-modal="true" aria-labelledby="grid-title">
   <h2 id="grid-title">PICK A LETTER</h2>
   <div id="letter-grid"></div>
+  <div id="word-row">
+    <label for="word-input">Your child's name or a word</label>
+    <input id="word-input" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <button class="btn" id="word-btn">Trace it</button>
+  </div>
   <button class="btn" id="grid-close-btn" style="margin-top:4px">Close</button>
 </div>
 
@@ -665,6 +717,12 @@ let lastX = 0, lastY = 0;
 let replaying     = false;  // true while redrawing logged ink (no celebrations)
 let retryTimer    = null;   // set while the "try again" message is showing
 
+// Word mode: a name or word a parent typed, traced letter by letter with the case as typed
+let word          = '';     // '' = none saved
+let wordPos       = 0;      // which letter of the word is up
+let wordOn        = false;  // ◀ ▶ move within the word; a star moves on to the next letter
+let wordTimer     = null;   // that move, after the star's message
+
 // Lines mode: one entry per stroke, traced in order
 //   { d: path string, pts: [[x, y], ...] in canvas px, frontier: last point reached in order }
 let strokes       = [];
@@ -695,6 +753,10 @@ function loadPrefs() {
     if (Number.isInteger(p.size) && p.size >= 0 && p.size < SIZE_STEPS.length) sizeStepIndex = p.size;
     if (Number.isInteger(p.stars) && p.stars >= 0) totalStars = p.stars;
     if (Number.isInteger(p.letter) && p.letter >= 0 && p.letter < ALPHABET.length) letterIndex = p.letter;
+    if (typeof p.word === 'string' && /^[A-Za-z]{1,12}$/.test(p.word)) word = p.word;
+    if (word && Number.isInteger(p.wordPos) && p.wordPos >= 0 && p.wordPos < word.length) wordPos = p.wordPos;
+    if (word && typeof p.wordOn === 'boolean') wordOn = p.wordOn;
+    if (wordOn) applyWordLetter();
   } catch { /* private mode or blocked storage: use defaults */ }
 }
 
@@ -703,6 +765,7 @@ function savePrefs() {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       theme: activeThemeName, upper: isUppercase, lineMode: isLineMode,
       size: sizeStepIndex, stars: totalStars, letter: letterIndex,
+      word, wordPos, wordOn,
     }));
   } catch { /* not saved; the app still works */ }
 }
@@ -747,6 +810,10 @@ function init() {
   on('mode-btn', toggleMode);
   on('clear-btn', clearDrawing);
   on('grid-close-btn', closeGrid);
+  on('word-btn', traceWord);
+  document.getElementById('word-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); traceWord(); }
+  });
   on('theme-close-btn', closeThemes);
   // A click on the dimmed backdrop itself (not on its contents) closes the dialog
   on('grid-overlay', e => { if (e.target === e.currentTarget) closeGrid(); });
@@ -780,6 +847,7 @@ function syncControls() {
   caseBtn.textContent       = isUppercase ? 'Aa' : 'aA';
   caseBtn.style.color       = isUppercase ? 'var(--orange)' : 'var(--purple)';
   caseBtn.style.borderColor = caseBtn.style.color;
+  caseBtn.disabled          = wordOn;   // the word sets the case
 
   const modeBtn = document.getElementById('mode-btn');
   modeBtn.textContent       = isLineMode ? 'Lines' : 'Blocks';
@@ -851,13 +919,12 @@ function fromLetterSpace([lx, ly]) {
 // Rebuilds the guide and coverage from scratch. With keepInk, the child's
 // logged ink is replayed on top (recomputing progress); otherwise it starts over.
 function renderLetter(keepInk = false) {
-  const display = document.getElementById('letter-display');
-  display.textContent = getLetter();
-  display.setAttribute('aria-label', `Letter ${getLetter()}: pick a letter`);
+  updateLetterDisplay();
   if (!keepInk) {
     inkLog = [];
     celebrated = false;
     cancelRetry();
+    clearTimeout(wordTimer);   // a new letter or Clear cancels a pending move along the word
   }
 
   if (isLineMode) buildStrokes();
@@ -871,6 +938,30 @@ function renderLetter(keepInk = false) {
 
   drawGuide();
   updateProgress(false);   // a rescale may finish the letter, but only fresh ink earns the star
+}
+
+// The letter at the top or, in word mode, the whole word with the current letter marked
+function updateLetterDisplay() {
+  const display = document.getElementById('letter-display');
+  display.style.fontSize = '';
+  display.classList.toggle('word', wordOn);
+  if (!wordOn) {
+    display.textContent = getLetter();
+    display.setAttribute('aria-label', `Letter ${getLetter()}: pick a letter`);
+    return;
+  }
+  display.textContent = '';
+  [...word].forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.textContent = ch;
+    if (i === wordPos) span.className = 'cur';
+    display.appendChild(span);
+  });
+  display.setAttribute('aria-label',
+    `Word ${word}, letter ${wordPos + 1} of ${word.length}: ${getLetter()}. Pick a letter`);
+  // Shrink the word until it fits the room the bar leaves it (12 wide letters on a 320 px phone need 7 px)
+  for (let px = 27; display.scrollWidth > display.clientWidth && px >= 7; px--)
+    display.style.fontSize = px + 'px';
 }
 
 function resetCoverage() {
@@ -1296,8 +1387,10 @@ function celebrate() {
   savePrefs();
   syncControls();
   spawnConfetti();
-  showMessage(pickRandom(CELEB_MESSAGES), false);
+  const lastOfWord = wordOn && wordPos === word.length - 1;
+  showMessage(lastOfWord ? `You wrote ${word}!` : pickRandom(CELEB_MESSAGES), false);
   messageTimer = setTimeout(hideMessage, 1800);
+  if (wordOn) wordTimer = setTimeout(() => stepWord(1), 1800);   // on to the next letter, or back to the first
 }
 
 // Gentle "try again": no star, then a clean letter to retrace
@@ -1373,8 +1466,18 @@ function toggleMode() {
 
 function clearDrawing() { renderLetter(); }
 
-function prevLetter() { letterIndex = (letterIndex - 1 + ALPHABET.length) % ALPHABET.length; savePrefs(); renderLetter(); }
-function nextLetter() { letterIndex = (letterIndex + 1) % ALPHABET.length; savePrefs(); renderLetter(); }
+function prevLetter() {
+  if (wordOn) return stepWord(-1);
+  letterIndex = (letterIndex - 1 + ALPHABET.length) % ALPHABET.length;
+  savePrefs();
+  renderLetter();
+}
+function nextLetter() {
+  if (wordOn) return stepWord(1);
+  letterIndex = (letterIndex + 1) % ALPHABET.length;
+  savePrefs();
+  renderLetter();
+}
 
 function adjustSize(delta) {
   sizeStepIndex = Math.max(0, Math.min(SIZE_STEPS.length - 1, sizeStepIndex + delta));
@@ -1392,6 +1495,8 @@ function toggleCase() {
 
 function pickLetter(idx) {
   letterIndex = idx;
+  wordOn = false;   // a single letter leaves word mode; the word stays saved
+  syncControls();
   savePrefs();
   closeGrid();
   renderLetter();
@@ -1415,10 +1520,40 @@ function openGrid() {
     btn.classList.toggle('active', i === letterIndex);
     btn.setAttribute('aria-pressed', String(i === letterIndex));
   });
+  document.getElementById('word-input').value = word;
   openOverlay('grid-overlay', '.letter-pick-btn.active');
 }
 
 function closeGrid() { closeOverlay('grid-overlay'); }
+
+// ─── Word mode ────────────────────────────────────────────
+// The current letter of the word sets the letter and its case
+function applyWordLetter() {
+  const ch = word[wordPos];
+  letterIndex = ALPHABET.indexOf(ch.toUpperCase());
+  isUppercase = ch === ch.toUpperCase();
+}
+
+// Moves along the word, wrapping at either end
+function stepWord(delta) {
+  wordPos = (wordPos + delta + word.length) % word.length;
+  applyWordLetter();
+  syncControls();
+  savePrefs();
+  renderLetter();
+}
+
+// "Trace it": keeps only A-Z and a-z, starts at the first letter; nothing left turns word mode off
+function traceWord() {
+  word = document.getElementById('word-input').value.replace(/[^A-Za-z]/g, '').slice(0, 12);
+  wordPos = 0;
+  wordOn = word !== '';
+  if (wordOn) applyWordLetter();
+  syncControls();
+  savePrefs();
+  closeGrid();
+  renderLetter();
+}
 
 // ─── Start ────────────────────────────────────────────────
 init();

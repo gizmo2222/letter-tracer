@@ -22,7 +22,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | B12 | One plain line on the page: every letter free, no ads, nothing to buy, no account, nothing you do here is sent anywhere | R6 | S | 2 | todo |
 | B8 | Swap the deploy's SFTP password (`sshpass`) for an SSH key restricted to SFTP into the site folder | P4-7, summary #6 | M | 2 | needs-decision |
 | B9 | Run `/research` (phase 8 was skipped): what comparable tracing apps offer, such as sound, numbers or a parent view; do it by invoking the research skill, which adds its findings to this ledger | summary #9 | M | 2 | done |
-| B13 | Trace your own name or word: a parent types it once, kept in localStorage, the child traces it letter by letter | R2 | M | 2 | todo |
+| B13 | Trace your own name or word: a parent types it once, kept in localStorage, the child traces it letter by letter | R2 | M | 2 | done |
 | B10 | Move the inline `onclick` handlers to `addEventListener`, then add a Content-Security-Policy and check the live host serves the page unchanged | P4-8, P5-13, summary #10 | M | 1 | done |
 | B14 | Numbers 0-9 as a separate set, digits drawn by hand with school stroke order (not KanjiVG paths: CC BY-SA) | R8 | M | 1 | todo |
 

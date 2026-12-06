@@ -17,7 +17,7 @@ Then browse to http://localhost:5501. Check touch input with the browser's devic
 ## Test
 
 Playwright loads `index.html` from disk and drives it with mouse and synthetic touch events
-(`tests/*.spec.mjs`, 103 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
+(`tests/*.spec.mjs`, 124 tests; shared helpers in `tests/helpers.mjs`, and new specs import `test` from
 `tests/fixtures.mjs`). Timer tests pause Playwright's fake clock after load. The first time, install the browser:
 
 ```powershell
@@ -107,6 +107,7 @@ Line ranges for every key symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md). Chec
 | blocks mode | Colour-in coverage | `buildPixelMap`, `markCoverageBlock` |
 | scoring, input | Pointer handling, completion, accuracy | `paintSegment`, `getCoverage`, `accuracy` |
 | feedback, controls | Messages, confetti, buttons, letter picker | `celebrate`, `tryAgain`, `pickLetter` |
+| word | Trace a name or word typed in the picker | `word`, `traceWord`, `stepWord`, `updateLetterDisplay` |
 | deploy | SFTP upload on push to main | `deploy` |
 
 ## Overhaul
