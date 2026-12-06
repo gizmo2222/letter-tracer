@@ -22,7 +22,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | B12 | One plain line on the page: every letter free, no ads, nothing to buy, no account, nothing you do here is sent anywhere | R6 | S | 2 | done |
 | B8 | Swap the deploy's SFTP password (`sshpass`) for an SSH key restricted to SFTP into the site folder | P4-7, summary #6 | M | 2 | needs-decision |
 | B9 | Run `/research` (phase 8 was skipped): what comparable tracing apps offer, such as sound, numbers or a parent view; do it by invoking the research skill, which adds its findings to this ledger | summary #9 | M | 2 | done |
-| B13 | Trace your own name or word: a parent types it once, kept in localStorage, the child traces it letter by letter | R2 | M | 2 | todo |
+| B13 | Trace your own name or word: a parent types it once, kept in localStorage, the child traces it letter by letter | R2 | M | 2 | done |
 | B10 | Move the inline `onclick` handlers to `addEventListener`, then add a Content-Security-Policy and check the live host serves the page unchanged | P4-8, P5-13, summary #10 | M | 1 | done |
 | B14 | Numbers 0-9 as a separate set, digits drawn by hand with school stroke order (not KanjiVG paths: CC BY-SA) | R8 | M | 1 | todo |
 
@@ -61,6 +61,10 @@ No row is L, so nothing needs splitting.
 - **B12** (2026-12-06): the letter picker carries one line (`#promise`): every letter free, no ads, nothing to buy,
   no account, nothing sent, settings stay on this device; same words in a meta description and the README. Two tests:
   shown and readable at 320x568, and no request beyond the page plus a CSP with no connect-src. No script change; 105 tests.
+
+- **B13** (2026-12-06): the letter picker has a word box ("Your child's name or a word", A-Z a-z, 12 at most) and
+  "Trace it"; the word is traced with its case as typed, ◀ ▶ move in it, a star moves on, the last letter says "You wrote
+  Sam!" and wraps. Saved as `word`, `wordPos`, `wordOn`. `tests/word.spec.mjs`; 126 tests, 100% lines. No mutants yet for it.
 
 ## Hand-over (2026-12-05, third batch)
 

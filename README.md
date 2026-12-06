@@ -27,11 +27,12 @@ Pick a letter (tap the big letter at the top, or use ◀ ▶), then trace it. A 
 | **Aa / aA** | Switch between capital and small letters |
 | 🎨 | Colour theme: Night, Paper, Chalk, Candy |
 | ◀ ▶, or tap the letter | Change letter |
+| **Trace it** (in the letter picker) | Type your child's name or a word (letters only, up to 12) and they trace it letter by letter, capitals and small letters as typed. ◀ ▶ move within the word, a star moves on to the next letter, and the last one says "You wrote ...!". Picking a single letter leaves the word; an empty box forgets it |
 | **− / +** | Make the letter smaller or bigger (the drawing scales with it) |
 | **Lines / Blocks** | Switch mode |
 | **Clear** | Start the letter again |
 
-The theme, case, mode, size, current letter and star count are saved in the browser and come back next visit. Rotating a tablet or resizing the window keeps what's been drawn.
+The theme, case, mode, size, current letter, word and star count are saved in the browser and come back next visit. Rotating a tablet or resizing the window keeps what's been drawn.
 
 ## Tuning
 
