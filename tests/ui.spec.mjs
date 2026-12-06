@@ -37,6 +37,31 @@ for (const width of [320, 375]) {
   });
 }
 
+// Backlog B13: a 12-letter word in the top bar shrinks to fit; the picker with the word row fits a small phone
+test('at 320px wide a 12-letter word fits the bar without overlap, and the picker fits the screen', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await loadApp(page, { stars: 4, word: 'WWWWWWWWWWWW', wordOn: true });
+  const b = await boxes(page);
+  for (const c of b.controls) {
+    expect(c.l, c.id).toBeGreaterThanOrEqual(0);
+    expect(c.r, c.id).toBeLessThanOrEqual(b.vw);
+  }
+  for (let i = 0; i < b.controls.length; i++)
+    for (let j = i + 1; j < b.controls.length; j++)
+      expect(overlaps(b.controls[i], b.controls[j]), `${b.controls[i].id} / ${b.controls[j].id}`).toBe(false);
+  const fits = await page.evaluate(() => { const d = document.getElementById('letter-display'); return d.scrollWidth <= d.clientWidth; });
+  expect(fits).toBe(true);
+  await page.click('#letter-display');
+  for (const sel of ['#grid-title', '.letter-pick-btn >> nth=0', '#word-input', '#word-btn', '#grid-close-btn']) {
+    const r = await page.locator(sel).boundingBox();
+    expect(r.y, sel).toBeGreaterThanOrEqual(0);
+    expect(r.y + r.height, sel).toBeLessThanOrEqual(568);
+    expect(r.x + r.width, sel).toBeLessThanOrEqual(320);
+  }
+  await ctx.close();
+});
+
 test('every bar control is at least 44 px square', async ({ page }) => {
   await loadApp(page);
   for (const c of (await boxes(page)).controls) {
