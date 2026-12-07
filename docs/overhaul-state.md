@@ -165,6 +165,9 @@ cut from `main` at 64e00c5.
   running (mutants slowed to 1-6 minutes each). Rerun with `node tools/mutate.mjs --work <new folder>`.
 - That run ended 60/62: M25 (Blocks done at `>=` vs `>` the cover threshold) and M38 (the `dpr` factor in
   `toLetterSpace`) survived. Backlog B1 (2026-12-05) added two tests that kill both (98 tests).
+- Run on 4bc35c2 (2026-12-07): 61/62. M52 (`renderLetter`'s `updateProgress(false)`) survived: test P2-1's
+  rescale no longer finished the letter, so it proved nothing. P2-1 now runs in Blocks mode and checks
+  the rescale completes the letter; `--only M52` kills it. Still no mutants for B11, B13 or B14 code.
 
 ## Deploy steps
 

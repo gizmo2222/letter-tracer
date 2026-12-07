@@ -17,14 +17,20 @@ const touch = (page, type, changed, touches) => page.evaluate(([type, changed, t
 }, [type, changed, touches]);
 
 test('P2-1: rescaling kept ink never awards a star by itself', async ({ page }) => {
+  // Blocks mode: the brush is fixed in CSS px, so shrinking the letter makes the same ink cover more
+  // of it. (In Lines mode the reach and the samples scale together, so a rescale cannot finish it.)
   await loadApp(page);
   const all = await strokePoints(page);
+  await page.locator('#mode-btn').click();
   await mouseStroke(page, densify(all[0]));
   await mouseStroke(page, densify(all[1]));
-  // Crossbar runs x 22 -> 78; stop well short of done at this size
+  // Crossbar runs x 22 -> 78; stopping at 60 leaves about 0.60 covered, short of the 0.8 needed,
+  // and four steps smaller the kept ink covers about 0.84
   await strokeInLetterSpace(page, [22, 62], [60, 62]);
-  expect((await state(page)).currentStroke).toBe(2);
+  expect(await page.evaluate(() => isLineMode)).toBe(false);
+  expect(await page.evaluate(() => isComplete())).toBe(false);
   for (let i = 0; i < 4; i++) await page.evaluate(() => adjustSize(-1));
+  expect(await page.evaluate(() => isComplete())).toBe(true);   // else this test proves nothing
   const s = await state(page);
   expect(s.celebrated).toBe(false);
   expect(s.totalStars).toBe(0);
