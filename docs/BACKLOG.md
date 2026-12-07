@@ -15,7 +15,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | B2 | Check the live site by hand on a phone and a tablet: both cases, both modes, a resize, a reload | summary #2 | S | 3 | needs-decision |
 | B3 | Protect `main` (require the `test` check) and make `main` the default branch instead of `master` | P4-11, summary #5 | S | 3 | done |
 | B4 | Move the SFTP secrets into a protected `production` environment limited to `main`; add `environment: production` to the `deploy` job | P4-10, summary #4 | S | 3 | needs-decision |
-| B11 | Fix stroke order on 13 letters every school scheme read agrees the app has wrong (E F I M N T Y d i j q u y: dots last, bowl first, stem first); G stays (a style choice) | R1 | S | 3 | todo (Nick, 2026-12-06: yes, all 13 in one batch with a dated one-time notice) |
+| B11 | Fix stroke order on 13 letters every school scheme read agrees the app has wrong (E F I M N T Y d i j q u y: dots last, bowl first, stem first); G stays (a style choice) | R1 | S | 3 | done |
 | B5 | Bump `actions/setup-node` from v4 (Node 20, deprecated) to a release on Node 24 and re-pin its SHA | state Deferred | S | 2 | done |
 | B6 | Watch a child play a few letters in each mode; tune `DETECT_SHARE` or `STROKE_CSS` if Lines `H` or Blocks `i j l` frustrate, then rerun the balance check | P7-11, summary #3 | S | 2 | needs-decision |
 | B7 | Make `Test-DocMap.ps1` require the symbol's declaration on a row's first line, not a mention, and fix its range guess (Nick's shared tool at `C:\Users\User1\.claude\tools`, outside this repo: test it on scratch folders, commit there only if that folder is a git repo) | P9-2, summary #8 | S | 2 | done |
@@ -69,6 +69,18 @@ No row is L, so nothing needs splitting.
 - **B14** (2026-12-06): `PATHS_DG` holds 0-9 drawn by hand (0 from the top anticlockwise, 5 down-round-hat); the case
   button cycles Aa / aA / 12, with `digits` and `digit` saved; word mode leaves numbers. Balance run covers digits (43,152
   scenarios, exit 0). `tests/digits.spec.mjs`; 140 tests, 100% lines. M16's find text is now `i === cur`.
+
+- **B11** (2026-12-06): E F I M N T Y d i j q u y redrawn in school order (stems first, d q bowl first, i j dot last, u's
+  last stroke down, no arm drawn upward); G untouched. Returning visitors see a dated note above the canvas until OK
+  (`shapes` pref, `SHAPES_VERSION`); README dated. `tests/shapes.spec.mjs`; 147 tests, 100% lines; balance exit 0.
+
+## Hand-over (2026-12-06, fifth batch: B11)
+
+- B11 is merged into local `main` (`c6e8c89`, with this ledger after it). **Not pushed:** auto mode refused `git push origin
+  main` twice. Push `main` from outside this session (it deploys once CI's `test` passes), then `gh run watch` the deploy.
+- No todo rows remain. Still Nick's: B2, B4, B6, B8. For B2, also check the B11 note on a phone (it wraps to 3 lines at 320 px).
+- Not run: the mutation check; B11, B13 and B14 have no mutants yet (`node tools/mutate.mjs --work $env:TEMP\lt-mutants-b11`).
+  `npm run coverage` timed out twice at 100% CPU (other sessions); with `--workers=3` it passes.
 
 ## Hand-over (2026-12-06, fourth batch)
 
