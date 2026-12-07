@@ -53,6 +53,8 @@ The constants at the top of the script:
 
 Each letter is an SVG path in a 0–100 square (`PATHS_UC`, `PATHS_LC`, and `PATHS_DG` for the numbers, drawn by hand in school stroke order). Each `M` starts a new stroke, and the strokes are traced in the order and direction they're written, so **the path data is the stroke order**. To change how a letter is taught, reorder its sub-paths or reverse a stroke's points.
 
+**Changed 6 Dec 2026:** 13 letters now follow the order every school scheme we read agrees on (Little Wandle, Handwriting Without Tears, Zaner-Bloser, Neuhaus): E F I M N T Y start with the stem or from the top (no stroke goes up an arm), d and q draw the round part before the stick, i and j put the dot last, and u ends with a down stroke. G is unchanged: schemes differ on its bar. Visitors with settings saved before then see a one-time note above the letter, dated, until they press OK (`shapes` in the saved settings, `SHAPES_VERSION` in the script); new visitors never see it. The evidence is in `docs/research/check.md` (C1).
+
 ## Content-Security-Policy
 
 `index.html` carries a CSP meta tag that allows only its one inline script, named by SHA-256 hash, and forbids inline event handlers (buttons are wired with `addEventListener` in `init`). Any edit to the script changes the hash, and the browser then blocks the whole script. After editing the script, update the hash:

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/5U3TlLISFFwAHFaUK8kPSsxYze/kowb3vAeU/TgYkA='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0lJMYyrSXZ5kSbWvT3LHD3NPtQEpjX9pSSpmkm2PQ8s='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Trace letters with a finger or a mouse. Every letter is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
   <title>Letter Tracer</title>
   <style>
@@ -248,6 +248,23 @@
       letter-spacing: 3px;
     }
 
+    /* Backlog B11: a one-time note to returning visitors that 13 letters changed stroke order */
+    #shapes-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      background: var(--panel);
+      border-bottom: 2px solid var(--gold);
+      color: #d8d8d8;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+    #shapes-note[hidden] { display: none; }
+    #shapes-note p { flex: 1; }
+
     /* Backlog B12: the plain promise to parents, under the letter picker */
     #promise {
       max-width: 380px;
@@ -478,6 +495,12 @@
   </div>
 </div>
 
+<!-- One-time note (B11), shown only to returning visitors until OK -->
+<div id="shapes-note" role="note" hidden>
+  <p>New, 6 Dec 2026: E F I M N T Y d i j q u y now follow the order schools teach (start at the top, round part before the stick, dots last).</p>
+  <button class="btn" id="shapes-ok-btn">OK</button>
+</div>
+
 <!-- Canvas area -->
 <div id="canvas-wrap">
   <canvas id="guide-canvas"></canvas>
@@ -545,35 +568,38 @@ const DETECT_MIN      = 12;      // ...but never under this (CSS px), so a finge
 const CELEB_MESSAGES  = ['Amazing!','Great job!','Perfect!','Awesome!','You did it!','Superstar!'];
 const RETRY_MESSAGES  = ['Stay on the line!','Almost! Try again','Follow the dots!'];
 const STORE_KEY       = 'lettertracer:v1';
+const SHAPES_VERSION  = 1;       // stroke-order revision; a saved lower one shows the one-time note (B11, 2026-12-06)
 
 // ─── Letter paths (0–100 × 0–100 coordinate space) ───────
+// Each M sub-path is one stroke, in the order and direction schools teach (Little Wandle, HWT,
+// Zaner-Bloser, Neuhaus agree): stems first, bowls before their stem, dots last (backlog B11).
 // Uppercase — each letter as a single SVG path string (multiple sub-paths via M)
 const PATHS_UC = {
   A: 'M50,5 L8,95 M50,5 L92,95 M22,62 L78,62',
   B: 'M20,5 L20,95 M20,5 Q72,5 72,27 Q72,50 20,50 M20,50 Q76,50 76,72 Q76,95 20,95',
   C: 'M85,18 Q82,5 50,5 Q8,5 8,50 Q8,95 50,95 Q82,95 85,82',
   D: 'M20,5 L20,95 M20,5 Q88,5 88,50 Q88,95 20,95',
-  E: 'M78,5 L20,5 L20,95 L78,95 M20,50 L68,50',
-  F: 'M78,5 L20,5 L20,95 M20,50 L68,50',
+  E: 'M20,5 L20,95 M20,5 L78,5 M20,50 L68,50 M20,95 L78,95',
+  F: 'M20,5 L20,95 M20,5 L78,5 M20,50 L68,50',
   G: 'M85,18 Q82,5 50,5 Q8,5 8,50 Q8,95 50,95 Q82,95 85,82 L85,52 L54,52',
   H: 'M20,5 L20,95 M80,5 L80,95 M20,50 L80,50',
-  I: 'M35,5 L65,5 M50,5 L50,95 M35,95 L65,95',
+  I: 'M50,5 L50,95 M35,5 L65,5 M35,95 L65,95',
   J: 'M72,5 L72,72 Q72,95 50,95 Q25,95 25,78',
   K: 'M20,5 L20,95 M20,50 L80,5 M20,50 L80,95',
   L: 'M20,5 L20,95 L80,95',
-  M: 'M12,95 L12,5 L50,52 L88,5 L88,95',
-  N: 'M20,95 L20,5 L80,95 L80,5',
+  M: 'M12,5 L12,95 M12,5 L50,52 L88,5 L88,95',
+  N: 'M20,5 L20,95 M20,5 L80,95 L80,5',
   O: 'M50,5 Q8,5 8,50 Q8,95 50,95 Q92,95 92,50 Q92,5 50,5',
   P: 'M20,5 L20,95 M20,5 Q78,5 78,27 Q78,50 20,50',
   Q: 'M50,5 Q8,5 8,50 Q8,95 50,95 Q92,95 92,50 Q92,5 50,5 M63,73 L90,96',
   R: 'M20,5 L20,95 M20,5 Q78,5 78,27 Q78,50 20,50 M48,50 L85,95',
   S: 'M82,18 Q82,5 50,5 Q12,5 12,28 Q12,50 50,50 Q88,50 88,72 Q88,95 50,95 Q18,95 18,82',
-  T: 'M8,5 L92,5 M50,5 L50,95',
+  T: 'M50,5 L50,95 M8,5 L92,5',
   U: 'M20,5 L20,68 Q20,95 50,95 Q80,95 80,68 L80,5',
   V: 'M8,5 L50,95 L92,5',
   W: 'M5,5 L28,95 L50,55 L72,95 L95,5',
   X: 'M8,5 L92,95 M92,5 L8,95',
-  Y: 'M8,5 L50,50 L92,5 M50,50 L50,95',
+  Y: 'M8,5 L50,50 M92,5 L50,50 L50,95',
   Z: 'M8,5 L92,5 L8,95 L92,95',
 };
 
@@ -582,28 +608,28 @@ const PATHS_LC = {
   a: 'M78,30 Q78,18 50,18 Q18,18 18,50 Q18,82 50,82 Q78,82 78,65 M78,18 L78,82',
   b: 'M22,5 L22,82 M22,55 Q22,18 50,18 Q80,18 80,50 Q80,82 50,82 Q22,82 22,65',
   c: 'M80,35 Q80,18 50,18 Q18,18 18,50 Q18,82 50,82 Q80,82 80,65',
-  d: 'M78,5 L78,82 M78,55 Q78,18 50,18 Q18,18 18,50 Q18,82 50,82 Q78,82 78,65',
+  d: 'M78,30 Q78,18 50,18 Q18,18 18,50 Q18,82 50,82 Q78,82 78,65 M78,5 L78,82',
   e: 'M18,48 L82,48 Q82,18 50,18 Q18,18 18,50 Q18,82 50,82 Q80,82 80,65',
   f: 'M72,8 Q58,3 52,18 L52,82 M32,40 L68,40',
   g: 'M78,28 Q78,12 50,12 Q20,12 20,42 Q20,68 50,68 Q78,68 78,42 L78,80 Q78,97 50,97 Q30,97 28,88',
   h: 'M20,5 L20,82 M20,48 Q20,18 50,18 Q80,18 80,48 L80,82',
-  i: 'M50,8 L50,17 M50,27 L50,82',
-  j: 'M60,8 L60,17 M60,27 L60,82 Q60,97 40,97 Q25,97 25,88',
+  i: 'M50,27 L50,82 M50,8 L50,17',
+  j: 'M60,27 L60,82 Q60,97 40,97 Q25,97 25,88 M60,8 L60,17',
   k: 'M20,5 L20,82 M20,48 L72,18 M42,40 L78,82',
   l: 'M50,5 L50,82',
   m: 'M15,28 L15,82 M15,50 Q15,18 40,18 Q58,18 58,48 L58,82 M58,50 Q58,18 78,18 Q90,18 90,48 L90,82',
   n: 'M20,28 L20,82 M20,50 Q20,18 50,18 Q80,18 80,48 L80,82',
   o: 'M50,18 Q18,18 18,50 Q18,82 50,82 Q82,82 82,50 Q82,18 50,18',
   p: 'M20,28 L20,97 M20,52 Q20,18 50,18 Q80,18 80,50 Q80,82 50,82 Q20,82 20,65',
-  q: 'M80,28 L80,97 M80,52 Q80,18 50,18 Q20,18 20,50 Q20,82 50,82 Q80,82 80,65',
+  q: 'M80,30 Q80,18 50,18 Q20,18 20,50 Q20,82 50,82 Q80,82 80,65 M80,18 L80,97',
   r: 'M20,28 L20,82 M20,48 Q20,24 55,20 L68,18',
   s: 'M78,32 Q78,18 50,18 Q18,18 18,38 Q18,55 50,55 Q82,55 82,70 Q82,82 50,82 Q22,82 22,70',
   t: 'M50,5 L50,82 M28,32 L68,32',
-  u: 'M20,28 L20,65 Q20,82 50,82 Q80,82 80,65 L80,28',
+  u: 'M20,28 L20,65 Q20,82 50,82 Q80,82 80,65 L80,28 M80,28 L80,82',
   v: 'M15,28 L50,82 L85,28',
   w: 'M10,28 L30,82 L50,55 L70,82 L90,28',
   x: 'M15,20 L85,82 M85,20 L15,82',
-  y: 'M15,28 L50,68 L85,28 M50,68 L36,90 Q26,97 15,97',
+  y: 'M15,28 L50,68 M85,28 L50,68 L36,90 Q26,97 15,97',
   z: 'M15,20 L85,20 L15,82 L85,82',
 };
 
@@ -746,6 +772,7 @@ let isDrawing     = false;
 let lastX = 0, lastY = 0;
 let replaying     = false;  // true while redrawing logged ink (no celebrations)
 let retryTimer    = null;   // set while the "try again" message is showing
+let shapesSeen    = SHAPES_VERSION;  // last stroke-order revision this visitor was told about (new visitors: none to tell)
 
 // Word mode: a name or word a parent typed, traced letter by letter with the case as typed
 let word          = '';     // '' = none saved
@@ -775,7 +802,10 @@ let inkOn = 0, inkOff = 0;   // length of ink drawn on / off the letter
 // ─── Saved preferences ────────────────────────────────────
 function loadPrefs() {
   try {
-    const p = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    const raw = localStorage.getItem(STORE_KEY);
+    const p = JSON.parse(raw || '{}');
+    // A visitor with settings saved before B11 learned the old stroke order: tell them once
+    if (raw !== null) shapesSeen = Number.isInteger(p.shapes) ? p.shapes : 0;
     // Own keys only: storage is shared with the whole origin, and 'toString' is not a theme
     if (Object.prototype.hasOwnProperty.call(THEMES, p.theme)) activeThemeName = p.theme;
     if (typeof p.upper === 'boolean')    isUppercase = p.upper;
@@ -797,7 +827,7 @@ function savePrefs() {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       theme: activeThemeName, upper: isUppercase, lineMode: isLineMode,
       size: sizeStepIndex, stars: totalStars, letter: letterIndex,
-      digits: isDigits, digit: digitIndex, word, wordPos, wordOn,
+      digits: isDigits, digit: digitIndex, word, wordPos, wordOn, shapes: shapesSeen,
     }));
   } catch { /* not saved; the app still works */ }
 }
@@ -815,6 +845,7 @@ function init() {
   applyThemeVars(activeThemeName);
   buildLetterGrid();
   syncControls();
+  document.getElementById('shapes-note').hidden = shapesSeen >= SHAPES_VERSION;
   resize();
   window.addEventListener('resize', debounce(resize, 120));
   watchPixelRatio();
@@ -847,6 +878,7 @@ function init() {
     if (e.key === 'Enter') { e.preventDefault(); traceWord(); }
   });
   on('theme-close-btn', closeThemes);
+  on('shapes-ok-btn', dismissShapesNote);
   // A click on the dimmed backdrop itself (not on its contents) closes the dialog
   on('grid-overlay', e => { if (e.target === e.currentTarget) closeGrid(); });
   on('theme-overlay', e => { if (e.target === e.currentTarget) closeThemes(); });
@@ -856,6 +888,14 @@ function init() {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeGrid(); closeThemes(); }
   });
+}
+
+// The one-time stroke-order note: OK hides it for good and gives its room back to the letter
+function dismissShapesNote() {
+  shapesSeen = SHAPES_VERSION;
+  savePrefs();
+  document.getElementById('shapes-note').hidden = true;
+  resize();
 }
 
 // A move to a monitor with another pixel ratio may not fire 'resize'
