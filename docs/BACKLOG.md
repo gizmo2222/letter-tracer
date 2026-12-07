@@ -74,6 +74,11 @@ No row is L, so nothing needs splitting.
   last stroke down, no arm drawn upward); G untouched. Returning visitors see a dated note above the canvas until OK
   (`shapes` pref, `SHAPES_VERSION`); README dated. `tests/shapes.spec.mjs`; 147 tests, 100% lines; balance exit 0.
 
+## Mutation check (2026-12-07)
+
+- 61/62 on `4bc35c2`; the survivor M52 is now killed by a reworked P2-1 (see `docs/overhaul-state.md`).
+  B11, B13 and B14 still have no mutants of their own.
+
 ## Hand-over (2026-12-06, fifth batch: B11)
 
 - B11 is merged into local `main` (`c6e8c89`, with this ledger after it). **Not pushed:** auto mode refused `git push origin
