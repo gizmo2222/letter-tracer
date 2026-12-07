@@ -5,9 +5,11 @@ import path from 'node:path';
 export const APP_URL = pathToFileURL(path.resolve('index.html')).href;
 export const STORE_KEY = 'lettertracer:v1';
 
-// Opens the app. prefs (optional) are written to localStorage before the script runs.
+// Opens the app. prefs (optional) are written to localStorage before the script runs. Object prefs
+// count as already told about the B11 stroke-order change (shapes: 1) unless they say otherwise.
 export async function loadApp(page, prefs) {
   if (prefs !== undefined) {
+    if (prefs && typeof prefs === 'object' && !('shapes' in prefs)) prefs = { shapes: 1, ...prefs };
     await page.addInitScript(([k, v]) => {
       if (!sessionStorage.getItem('__seeded')) {
         localStorage.setItem(k, v);
